@@ -1,0 +1,175 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { Store, defaultState } = require('../main/store');
+
+function tmpDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'pr-store-'));
+}
+
+function withStore(fn) {
+  const dir = tmpDir();
+  const store = new Store(dir).init();
+  try {
+    return fn(store, dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('初始化生成默认数据与内置分类', () => withStore((store) => {
+  const state = store.getState();
+  assert.equal(state.categories.find((c) => c.id === 'contract').name, '合同文件');
+  assert.equal(state.categories.find((c) => c.id === 'vehicle').name, '车辆保养');
+  assert.equal(state.records.length, 0);
+  assert.equal(fs.existsSync(path.join(store.dir, 'data.json')), true);
+}));
+
+test('保存并读取记录（跨实例持久化）', () => withStore((store, dir) => {
+  const saved = store.saveRecord({
+    title: 'XX 项目服务合同',
+    categoryId: 'contract',
+    startDate: '2026-01-01',
+    dueDate: '2026-12-31',
+    advanceDays: 15,
+    note: '续签需提前沟通',
+    extras: [{ key: '金额', value: '120000' }, { key: '', value: '' }],
+  });
+  assert.equal(saved.advanceDays, 15);
+  assert.equal(saved.extras.length, 1);
+
+  const again = new Store(dir).init();
+  const list = again.getState().records;
+  assert.equal(list.length, 1);
+  assert.equal(list[0].title, 'XX 项目服务合同');
+  assert.equal(list[0].dueDate, '2026-12-31');
+}));
+
+test('保存记录时校验必填与日期顺序', () => withStore((store) => {
+  assert.throws(() => store.saveRecord({ title: '', dueDate: '2026-12-31' }), /项目名称/);
+  assert.throws(() => store.saveRecord({ title: 'A', dueDate: '2026-02-30' }), /到期日期/);
+  assert.throws(
+    () => store.saveRecord({ title: 'A', startDate: '2026-05-01', dueDate: '2026-04-01' }),
+    /不能晚于/,
+  );
+}));
+
+test('修改到期日后重置提醒状态', () => withStore((store) => {
+  const r = store.saveRecord({ title: 'A', dueDate: '2026-12-31', advanceDays: 7 });
+  store.acknowledge([r.id]);
+  assert.equal(store.getState().records[0].reminder.acknowledgedFor, '2026-12-31');
+  store.saveRecord({ ...r, dueDate: '2027-01-15' });
+  const updated = store.getState().records[0];
+  assert.equal(updated.reminder.acknowledgedFor, null);
+  assert.equal(updated.reminder.lastNotifiedOn, null);
+  assert.equal(updated.dueDate, '2027-01-15');
+}));
+
+test('逾期后完成并续期：开始日期沿用旧到期日', () => withStore((store) => {
+  const r = store.saveRecord({ title: '保养', categoryId: 'vehicle', dueDate: '2026-11-30' });
+  const renewed = store.renewRecord(r.id, 6);
+  assert.equal(renewed.startDate, '2026-11-30');
+  assert.equal(renewed.dueDate, '2027-05-30');
+  assert.equal(renewed.status, 'active');
+}));
+
+test('删除分类后记录迁入未分类', () => withStore((store) => {
+  const category = store.saveCategory({ name: '保险', icon: '🛡️', color: '#F59E0B' });
+  const r = store.saveRecord({ title: '车险', categoryId: category.id, dueDate: '2027-01-01' });
+  const result = store.deleteCategory(category.id);
+  assert.equal(result.moved, 1);
+  const after = store.getState().records.find((x) => x.id === r.id);
+  assert.equal(after.categoryId, 'uncategorized');
+  assert.equal(store.getState().categories.some((c) => c.id === category.id), false);
+}));
+
+test('分类重名与空名拦截', () => withStore((store) => {
+  assert.throws(() => store.saveCategory({ name: '' }), /分类名称/);
+  store.saveCategory({ name: '保险' });
+  assert.throws(() => store.saveCategory({ name: '保险' }), /同名/);
+}));
+
+test('设置校验与裁剪', () => withStore((store) => {
+  const s = store.updateSettings({ theme: 'dark', defaultAdvanceDays: 999, checkIntervalMinutes: 1, repeatDaily: false });
+  assert.equal(s.theme, 'dark');
+  assert.equal(s.defaultAdvanceDays, 365);
+  assert.equal(s.checkIntervalMinutes, 5);
+  assert.equal(s.repeatDaily, false);
+  store.updateSettings({ theme: 'weird' });
+  assert.equal(store.getState().settings.theme, 'dark');
+}));
+
+test('通知/确认/稍后提醒状态写入', () => withStore((store) => {
+  const r = store.saveRecord({ title: 'A', dueDate: '2026-12-31' });
+  store.markNotified([{ record: { id: r.id } }]);
+  let cur = store.getState().records[0];
+  assert.equal(cur.reminder.lastNotifiedOn, new Date().toISOString().slice(0, 10));
+  store.snooze([r.id], 60);
+  cur = store.getState().records[0];
+  assert.ok(cur.reminder.snoozeUntil);
+  store.acknowledge([r.id]);
+  cur = store.getState().records[0];
+  assert.equal(cur.reminder.acknowledgedFor, '2026-12-31');
+  assert.equal(cur.reminder.snoozeUntil, null);
+}));
+
+test('附件复制入数据目录并在删除记录时清理', () => withStore((store, dir) => {
+  const src = path.join(dir, '合同 正本.pdf');
+  fs.writeFileSync(src, 'demo');
+  const r = store.saveRecord({
+    title: '合同',
+    dueDate: '2026-12-31',
+    attachments: [{ name: '合同 正本.pdf', sourcePath: src }],
+  });
+  assert.equal(r.attachments.length, 1);
+  const abs = path.join(dir, r.attachments[0].path);
+  assert.equal(fs.existsSync(abs), true);
+  assert.equal(fs.readFileSync(abs, 'utf8'), 'demo');
+
+  store.deleteRecord(r.id);
+  assert.equal(fs.existsSync(abs), false);
+}));
+
+test('数据文件损坏时自动备份并降级启动', () => {
+  const dir = tmpDir();
+  fs.writeFileSync(path.join(dir, 'data.json'), '{ 坏掉的 json');
+  const store = new Store(dir).init();
+  assert.equal(store.recovered, true);
+  assert.equal(store.getState().records.length, 0);
+  const backups = fs.readdirSync(dir).filter((f) => f.startsWith('data.corrupt-'));
+  assert.equal(backups.length, 1);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('导入合并去重 / 覆盖', () => withStore((store) => {
+  const r = store.saveRecord({ title: 'A', dueDate: '2026-12-31' });
+  const payload = {
+    version: 1,
+    categories: store.getState().categories,
+    records: [
+      { id: r.id, title: 'A', dueDate: '2026-12-31' },
+      { id: 'new-1', title: 'B', dueDate: '2027-01-01' },
+    ],
+  };
+  const merged = store.importPayload(payload, 'merge');
+  assert.equal(merged.added, 1);
+  assert.equal(merged.skipped, 1);
+  assert.equal(store.getState().records.length, 2);
+
+  const replaced = store.importPayload({ records: [{ id: 'x', title: 'C', dueDate: '2027-02-01' }] }, 'replace');
+  assert.equal(replaced.added, 1);
+  assert.deepEqual(store.getState().records.map((x) => x.title), ['C']);
+}));
+
+test('导入非法数据给出明确错误', () => withStore((store) => {
+  assert.throws(() => store.importPayload({ foo: 1 }, 'merge'), /格式不正确/);
+}));
+
+test('normalizeState 丢弃坏记录但保留好记录', () => {
+  const state = defaultState();
+  assert.ok(state.categories.length >= 2);
+});

@@ -1,0 +1,25 @@
+{
+  "name": "project-reminder",
+  "productName": "项目提醒器",
+  "version": "1.0.0",
+  "description": "项目文件与到期提醒管理工具",
+  "main": "main/main.js",
+  "private": true,
+  "author": "Local",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "smoke": "electron . --smoke",
+    "shot": "electron . --screenshot",
+    "test": "node --test --test-isolation=none tests/store.test.js tests/reminders.test.js",
+    "test:ui": "electron . --ui-test=tests/ui-flow.js",
+    "seed": "node scripts/seed-demo.js",
+    "icons": "python scripts/make-icons.py",
+    "pack": "node node_modules/@electron/packager/bin/electron-packager.js . \"项目提醒器\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=release --overwrite --asar --prune=true --app-version=1.0.0 --ignore=\"^/(\\.tmp|dist|dist2|dist-old|release|tests|scripts|docs|\\.git|\\.cache|\\.pnpm-store)(/|$)\" --ignore=\"^/(pnpm-lock\\.yaml|pnpm-workspace\\.yaml|README\\.md|AGENTS\\.md)$\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.4.11"
+  }
+}

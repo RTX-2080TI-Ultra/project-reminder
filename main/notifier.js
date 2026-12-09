@@ -1,0 +1,200 @@
+'use strict';
+
+const { BrowserWindow, Notification, ipcMain, screen } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const URGENT = new Set(['overdue', 'today']);
+
+function lineOf({ record, daysLeft }) {
+  if (daysLeft < 0) return `${record.title}：已逾期 ${Math.abs(daysLeft)} 天`;
+  if (daysLeft === 0) return `${record.title}：今天到期`;
+  return `${record.title}：还有 ${daysLeft} 天到期`;
+}
+
+class Notifier {
+  constructor({ store, getMainWindow, showRecord, rootDir }) {
+    this.store = store;
+    this.getMainWindow = getMainWindow;
+    this.showRecord = showRecord;
+    this.rootDir = rootDir;
+    this.popupWin = null;
+    this.popupPayload = null;
+    // 弹窗渲染进程就绪后主动索取数据，避免 ready-to-show 早于监听注册导致列表为空
+    ipcMain.on('popup:ready', () => {
+      if (this.popupWin && !this.popupWin.isDestroyed() && this.popupPayload) {
+        this.popupWin.webContents.send('popup:data', this.popupPayload);
+      }
+    });
+  }
+
+  iconPath() {
+    const p = path.join(this.rootDir, 'build', 'icon.png');
+    return fs.existsSync(p) ? p : undefined;
+  }
+
+  toPayload(items) {
+    return items.map(({ record, category, daysLeft, urgency }) => ({
+      id: record.id,
+      title: record.title,
+      categoryName: category ? category.name : '未分类',
+      categoryIcon: category ? category.icon : '📌',
+      color: category ? category.color : '#8C93A3',
+      dueDate: record.dueDate,
+      daysLeft,
+      urgency,
+      note: record.note || '',
+    }));
+  }
+
+  notifyDue(items) {
+    if (!items.length) return;
+    const payload = this.toPayload(items);
+    const title = items.length === 1 ? '到期提醒' : `${items.length} 个项目需要关注`;
+    const body = payload.slice(0, 4).map((p) => {
+      if (p.daysLeft < 0) return `· ${p.categoryName}「${p.title}」已逾期 ${-p.daysLeft} 天`;
+      if (p.daysLeft === 0) return `· ${p.categoryName}「${p.title}」今天到期`;
+      return `· ${p.categoryName}「${p.title}」${p.daysLeft} 天后到期`;
+    }).join('\n');
+    this.showSystemNotification(title, body, () => this.openFirst(items[0]));
+    if (this.store.state.settings.popupEnabled && items.some((i) => URGENT.has(i.urgency))) {
+      this.showPopup(payload);
+    }
+  }
+
+  showSystemNotification(title, body, onClick) {
+    try {
+      if (!Notification.isSupported()) return;
+      const n = new Notification({
+        title,
+        body,
+        icon: this.iconPath(),
+        silent: false,
+        timeoutType: 'default',
+      });
+      n.on('click', () => {
+        try {
+          onClick && onClick();
+        } catch (err) {
+          console.error('[notifier] 点击通知处理失败:', err);
+        }
+      });
+      n.show();
+    } catch (err) {
+      console.error('[notifier] 系统通知失败:', err);
+    }
+  }
+
+  openFirst(item) {
+    this.getMainWindow && this.getMainWindow();
+    if (item && item.record) this.showRecord && this.showRecord(item.record.id);
+  }
+
+  /** 托盘/设置页"测试提醒" */
+  preview() {
+    const demoItems = [
+      {
+        record: {
+          id: null,
+          title: '示例：车辆保养（沪A·8F672）',
+          dueDate: '2026-12-05',
+          note: '看到这条说明提醒功能正常',
+        },
+        category: { name: '车辆保养', icon: '🚗', color: '#22B07D' },
+        daysLeft: -2,
+        urgency: 'overdue',
+      },
+      {
+        record: {
+          id: null,
+          title: '示例合同（测试提醒）',
+          dueDate: '2026-12-10',
+          note: '',
+        },
+        category: { name: '合同文件', icon: '📄', color: '#5B7CFA' },
+        daysLeft: 3,
+        urgency: 'soon',
+      },
+    ];
+    this.showSystemNotification('这是一条测试提醒', '车辆保养「示例」已逾期 2 天，合同还有 3 天到期', null);
+    this.showPopup(this.toPayload(demoItems));
+  }
+
+  popupSize(count) {
+    const height = Math.min(620, 184 + Math.max(1, count) * 88);
+    return { width: 420, height };
+  }
+
+  positionPopup(win, width, height) {
+    const display = screen.getPrimaryDisplay();
+    const area = display.workArea;
+    const x = Math.round(area.x + area.width - width - 18);
+    const y = Math.round(area.y + area.height - height - 18);
+    win.setPosition(Math.max(area.x, x), Math.max(area.y, y));
+  }
+
+  showPopup(payload) {
+    this.popupPayload = payload;
+    const { width, height } = this.popupSize(payload.length);
+    if (this.popupWin && !this.popupWin.isDestroyed()) {
+      this.popupWin.setSize(width, height);
+      this.positionPopup(this.popupWin, width, height);
+      this.popupWin.webContents.send('popup:data', payload);
+      this.popupWin.show();
+      return;
+    }
+    this.popupWin = new BrowserWindow({
+      width,
+      height,
+      frame: false,
+      resizable: false,
+      movable: true,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: false,
+      transparent: true,
+      backgroundColor: '#00000000',
+      show: false,
+      alwaysOnTop: true,
+      title: '项目提醒',
+      webPreferences: {
+        preload: path.join(this.rootDir, 'preload', 'preload.js'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        spellcheck: false,
+      },
+    });
+    this.popupWin.setAlwaysOnTop(true, 'floating');
+    this.popupErrors = [];
+    this.popupWin.webContents.on('console-message', (_event, level, message, line, source) => {
+      if (level >= 3) this.popupErrors.push(`${source}:${line} ${message}`);
+    });
+    this.popupWin.webContents.on('preload-error', (_event, preloadPath, error) => {
+      this.popupErrors.push(`preload ${preloadPath}: ${error && error.message ? error.message : error}`);
+    });
+    this.popupWin.loadFile(path.join(this.rootDir, 'renderer', 'popup.html'));
+    this.popupWin.once('ready-to-show', () => {
+      if (!this.popupWin || this.popupWin.isDestroyed()) return;
+      this.positionPopup(this.popupWin, width, height);
+      this.popupWin.webContents.send('popup:data', payload);
+      this.popupWin.show();
+    });
+    this.popupWin.on('closed', () => {
+      this.popupWin = null;
+    });
+  }
+
+  closePopup() {
+    if (this.popupWin && !this.popupWin.isDestroyed()) this.popupWin.close();
+    this.popupWin = null;
+  }
+
+  refreshPopup() {
+    if (!this.popupWin || this.popupWin.isDestroyed()) return;
+    if (this.popupPayload) this.popupWin.webContents.send('popup:data', this.popupPayload);
+  }
+}
+
+module.exports = { Notifier, lineOf };
