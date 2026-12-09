@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+release/
+dist/
+dist2/
+dist-old/
+
+# 临时与缓存
+.tmp/
+.cache/
+
+# IDE / 编辑器
+.idea/
+.vscode/
+
+# 测试产物
+tests/*.result.json
+
+# 个人桌面截图（不入库）
+docs/screenshots/idea-*.png
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>到期提醒</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup" id="popup">
+    <div class="popup-head">
+      <div class="popup-badge">🔔</div>
+      <div class="popup-title-wrap">
+        <div class="popup-title" id="popup-title">到期提醒</div>
+        <div class="popup-sub" id="popup-sub">有项目需要处理</div>
+      </div>
+      <button class="popup-close" id="popup-close" title="关闭">✕</button>
+    </div>
+    <div class="popup-list" id="popup-list"></div>
+    <div class="popup-foot">
+      <button class="pbtn ghost" id="popup-snooze">稍后提醒（1 小时）</button>
+      <button class="pbtn ghost" id="popup-ack">全部知道了</button>
+      <button class="pbtn primary" id="popup-open">打开查看</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

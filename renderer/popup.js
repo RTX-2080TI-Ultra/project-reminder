@@ -1,0 +1,94 @@
+/* 右下角提醒卡片 */
+(() => {
+  'use strict';
+
+  const api = window.api;
+  let items = [];
+  let busy = false;
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function pillOf(item) {
+    if (item.daysLeft < 0) return { cls: 'overdue', text: `逾期 ${-item.daysLeft} 天` };
+    if (item.daysLeft === 0) return { cls: 'today', text: '今天到期' };
+    if (item.daysLeft <= 3) return { cls: 'soon', text: `还有 ${item.daysLeft} 天` };
+    return { cls: 'safe', text: `还有 ${item.daysLeft} 天` };
+  }
+
+  function render() {
+    const list = document.getElementById('popup-list');
+    const title = document.getElementById('popup-title');
+    const sub = document.getElementById('popup-sub');
+    if (!items.length) {
+      title.textContent = '暂无待处理提醒';
+      sub.textContent = '一切正常';
+      list.innerHTML = '';
+      return;
+    }
+    const urgent = items.filter((i) => i.daysLeft <= 0).length;
+    title.textContent = `${items.length} 个项目需要关注`;
+    sub.textContent = urgent ? `其中 ${urgent} 项已逾期或今天到期` : '临近到期，建议提前处理';
+    list.innerHTML = items.map((item) => {
+      const pill = pillOf(item);
+      const dateText = item.dueDate ? `到期日 ${item.dueDate}` : '';
+      return `
+      <div class="pitem" data-id="${esc(item.id || '')}" style="--c:${esc(item.color || '#5B7CFA')}">
+        <div class="pico" style="--c:${esc(item.color || '#5B7CFA')}">${esc(item.categoryIcon || '📌')}</div>
+        <div class="pbody">
+          <div class="ptitle">${esc(item.title)}</div>
+          <div class="pmeta">${esc(item.categoryName || '')} · ${esc(dateText)}</div>
+        </div>
+        <span class="ppill ${pill.cls}">${esc(pill.text)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function action(payload) {
+    if (busy) return;
+    busy = true;
+    api.popupAction(payload);
+    setTimeout(() => {
+      busy = false;
+      window.close();
+    }, 120);
+  }
+
+  document.getElementById('popup-close').addEventListener('click', () => window.close());
+
+  document.getElementById('popup-open').addEventListener('click', () => {
+    action({ type: 'open', ids: items.slice(0, 1).map((i) => i.id).filter(Boolean) });
+  });
+
+  document.getElementById('popup-ack').addEventListener('click', () => {
+    action({ type: 'ack', ids: items.map((i) => i.id).filter(Boolean) });
+  });
+
+  document.getElementById('popup-snooze').addEventListener('click', () => {
+    action({ type: 'snooze', ids: items.map((i) => i.id).filter(Boolean), minutes: 60 });
+  });
+
+  document.getElementById('popup-list').addEventListener('click', (event) => {
+    const row = event.target.closest('.pitem');
+    if (!row) return;
+    const item = items.find((i) => String(i.id) === row.dataset.id) || items[0];
+    if (!item || !item.id) return;
+    action({ type: 'open', ids: [item.id] });
+  });
+
+  api.onPopupData((data) => {
+    items = Array.isArray(data) ? data : [];
+    window.__popupGot = items.length;
+    render();
+  });
+
+  // 通知主进程“我准备好了”，避免数据在监听注册前丢失
+  api.popupReady();
+  window.__popupReadySent = true;
+  window.__popupLoaded = true;
+})();
