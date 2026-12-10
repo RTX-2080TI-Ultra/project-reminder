@@ -13,6 +13,7 @@ const { createTray } = require('./tray');
 
 const APP_ID = 'com.projectreminder.app';
 app.setAppUserModelId(APP_ID);
+// 内部名称继续保持“项目提醒器”，以免改变 userData 数据目录（%APPDATA%\项目提醒器）而丢失历史数据
 app.setName('项目提醒器');
 app.commandLine.appendSwitch('force-color-profile', 'srgb');
 
@@ -143,7 +144,7 @@ function createWindow() {
     minWidth: 980,
     minHeight: 640,
     show: false,
-    title: '项目提醒器',
+    title: '格远·事件提醒器',
     backgroundColor: resolvedTheme() === 'dark' ? '#101318' : '#F3F5F9',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',

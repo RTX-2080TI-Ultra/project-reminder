@@ -1,4 +1,4 @@
-/* 项目提醒器 · 界面逻辑 */
+/* 格远·事件提醒器 · 界面逻辑 */
 'use strict';
 
 import {
@@ -21,6 +21,7 @@ const app = {
 
 const VIEW_TITLES = {
   all: '全部项目',
+  active: '进行中项目',
   upcoming: '即将到期',
   overdue: '已逾期',
   done: '已完成',
@@ -83,6 +84,8 @@ function filteredRecords() {
 
   if (view === 'done') {
     list = list.filter((r) => r.status === 'done');
+  } else if (view === 'active') {
+    list = list.filter((r) => r.status !== 'done');
   } else if (view === 'upcoming') {
     list = list.filter((r) => r.status !== 'done' && (() => {
       const d = daysLeftOf(r.dueDate, today);
@@ -190,6 +193,7 @@ function renderCategories() {
 }
 
 function renderStats() {
+  const total = app.state.records.length;
   const active = activeRecords();
   const today = app.computed.today;
   const week = active.filter((r) => {
@@ -200,13 +204,23 @@ function renderStats() {
     const d = daysLeftOf(r.dueDate, today);
     return d != null && d < 0;
   }).length;
-  const done = app.state.records.length - active.length;
+  const done = total - active.length;
+  $('#stat-all').textContent = String(total);
+  $('#stat-all-foot').textContent = `含已完成 ${done} 项`;
   $('#stat-total').textContent = String(active.length);
-  $('#stat-total-foot').textContent = `共 ${app.state.records.length} 项 · 已完成 ${done} 项`;
+  $('#stat-total-foot').textContent = `共 ${total} 项 · 已完成 ${done} 项`;
   $('#stat-week').textContent = String(week);
   $('#stat-overdue').textContent = String(overdue);
   $('#stat-done').textContent = String(done);
-  $('#stat-done-foot').textContent = `完成率 ${app.state.records.length ? Math.round((done / app.state.records.length) * 100) : 0}%`;
+  $('#stat-done-foot').textContent = `完成率 ${total ? Math.round((done / total) * 100) : 0}%`;
+
+  const currentView = app.filter.view;
+  const hasCategory = Boolean(app.filter.categoryId);
+  $$('#stats .stat').forEach((el) => {
+    const on = !hasCategory && el.dataset.stat === currentView;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
 function renderSectionHead() {
@@ -963,7 +977,7 @@ function openSettings() {
     </div>
 
     <div style="text-align:center;color:var(--text-3);font-size:11.5px;padding-bottom:4px">
-      项目提醒器 v${esc(app.appVersion)} · 数据保存在本机，不会上传
+      格远·事件提醒器 v${esc(app.appVersion)} · 数据保存在本机，不会上传
     </div>`;
 
   const ref = openModal({
@@ -1079,6 +1093,14 @@ function bindEvents() {
     const btn = event.target.closest('.nav-item');
     if (!btn) return;
     app.filter.view = btn.dataset.view;
+    app.filter.categoryId = null;
+    renderAll();
+  });
+
+  $('#stats').addEventListener('click', (event) => {
+    const card = event.target.closest('[data-stat]');
+    if (!card) return;
+    app.filter.view = card.dataset.stat;
     app.filter.categoryId = null;
     renderAll();
   });

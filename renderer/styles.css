@@ -1,5 +1,5 @@
 /* ============================================================
-   项目提醒器 · 界面样式
+   格远·事件提醒器 · 界面样式
    ============================================================ */
 
 :root {
@@ -447,23 +447,46 @@ input, textarea { user-select: text; }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 18px;
 }
 
 .stat {
   position: relative;
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 14px 16px;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
 .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.stat.active {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-sm);
+}
+
+.stat.active::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent, var(--brand));
+}
 
 .stat::after {
   content: "";
@@ -478,8 +501,8 @@ input, textarea { user-select: text; }
 
 .stat-head { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 12.5px; }
 .stat-ico { font-size: 14px; }
-.stat-num { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-top: 4px; line-height: 1.1; }
-.stat-foot { color: var(--text-3); font-size: 11.5px; margin-top: 3px; }
+.stat-num { display: block; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-top: 4px; line-height: 1.1; }
+.stat-foot { display: block; color: var(--text-3); font-size: 11.5px; margin-top: 3px; }
 .stat.alert .stat-num { color: var(--danger); }
 .stat.warn .stat-num { color: var(--warn); }
 
@@ -1036,11 +1059,12 @@ input, textarea { user-select: text; }
 
 /* ------------------------------------------------------------ 响应式 */
 
-@media (max-width: 1180px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1280px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 980px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shell { grid-template-columns: 220px minmax(0, 1fr); }
   .main { padding: 16px 18px 40px; }
   .toolbar { flex-wrap: wrap; }
