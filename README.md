@@ -54,6 +54,26 @@ Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各
 - 关闭窗口后程序仍在托盘运行，提醒照常生效；从托盘菜单可「打开主界面 / 立即检查 / 退出」。
 - 开机自启：设置 → 启动 → 打开「开机自动启动」（打包版生效）。
 
+## 一键插入测试数据
+
+想快速体验或验收，不必手动录入：双击项目根目录的 **`一键插入测试数据.cmd`**（或执行 `pnpm seed:test`），会往程序数据目录写入 10 条测试项目：
+
+- **2 条已完成、2 条已逾期、6 条临近到期**（今天、1 / 2 / 3 / 6 / 10 天后），覆盖合同文件 / 车辆保养 / 未分类，带备注与自定义字段；
+- 到期日按「运行当天」相对计算，所以在任何机器上跑都能得到同样的分布；
+- 写入前会把原 `data.json` 快照到 `backups\data-before-test-*.json`；重复执行会先清掉上一轮插入的数据，正式数据不会被改乱；
+- 插入后**重启程序**（托盘图标右键 → 退出，再重新打开）即可看到。
+
+可选参数：
+
+```powershell
+pnpm seed:test -- --dry-run            # 只打印将要插入的内容，不写盘
+pnpm seed:test -- --data-dir=.tmp/x    # 写入临时目录（完全不影响正式数据）
+pnpm seed:test -- --clean              # 删除之前插入的测试数据
+pnpm seed:test -- --export=tests.json  # 只生成 JSON，不碰数据目录
+```
+
+没有 Node.js 的电脑也能用：在任意机器上 `--export` 出一个 `tests.json`，拷过去后在程序里「设置 → 从 JSON 导入（合并）」即可，重复导入不会产生重复项目。
+
 ## 数据位置与备份
 
 - 数据目录：`%APPDATA%\项目提醒器\`
@@ -73,6 +93,7 @@ pnpm start              # 开发运行
 pnpm test               # 单元测试（store / reminders）
 pnpm test:ui            # 界面端到端流程测试（Electron 内执行）
 pnpm seed               # 生成演示数据（.tmp/demo-data，仅供体验）
+pnpm seed:test          # 向正式数据目录插入 10 条测试数据（见上一节）
 pnpm icons              # 重新生成图标（需 Python + Pillow）
 pnpm pack               # 打包到 release/1.1.2/（@electron/packager）
 pnpm installer          # 生成 Windows 安装包到 release/installer/（需 pnpm 在 PATH 中）
