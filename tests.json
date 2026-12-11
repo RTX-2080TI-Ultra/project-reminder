@@ -1,0 +1,264 @@
+{
+  "app": "project-reminder",
+  "version": 1,
+  "exportedAt": "2026-12-11T07:15:47.089Z",
+  "settings": {
+    "theme": "auto",
+    "defaultAdvanceDays": 3,
+    "checkIntervalMinutes": 60,
+    "repeatDaily": true,
+    "popupEnabled": true,
+    "autoLaunch": true,
+    "lastBackupDate": null
+  },
+  "categories": [
+    {
+      "id": "contract",
+      "name": "合同文件",
+      "icon": "📄",
+      "color": "#5B7CFA",
+      "defaultAdvanceDays": 7,
+      "builtin": true,
+      "order": 0
+    },
+    {
+      "id": "vehicle",
+      "name": "车辆保养",
+      "icon": "🚗",
+      "color": "#22B07D",
+      "defaultAdvanceDays": 15,
+      "builtin": true,
+      "order": 1
+    }
+  ],
+  "records": [
+    {
+      "id": "test-rec-01",
+      "title": "采购合同（2026 Q1 备件）",
+      "categoryId": "contract",
+      "startDate": "2026-08-13",
+      "dueDate": "2026-12-08",
+      "advanceDays": 7,
+      "note": "供应商已发货，验收合格后走付款流程。",
+      "extras": [
+        {
+          "key": "合同编号",
+          "value": "PUR-2026-013"
+        },
+        {
+          "key": "对方单位",
+          "value": "苏州恒力机电"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.077Z",
+      "updatedAt": "2026-12-11T07:15:47.077Z"
+    },
+    {
+      "id": "test-rec-02",
+      "title": "车辆年检（沪A·8F672）",
+      "categoryId": "vehicle",
+      "startDate": "2025-12-16",
+      "dueDate": "2026-12-10",
+      "advanceDays": 15,
+      "note": "行驶证、交强险保单已备好，检测站需提前一天预约。",
+      "extras": [
+        {
+          "key": "车型",
+          "value": "奥迪 A6L"
+        },
+        {
+          "key": "里程",
+          "value": "63,200 km"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.081Z",
+      "updatedAt": "2026-12-11T07:15:47.081Z"
+    },
+    {
+      "id": "test-rec-03",
+      "title": "物业费缴纳（第四季度）",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-11",
+      "advanceDays": 3,
+      "note": "物业已发催缴短信，微信小程序直接支付即可。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.083Z",
+      "updatedAt": "2026-12-11T07:15:47.083Z"
+    },
+    {
+      "id": "test-rec-04",
+      "title": "质量体系认证年审",
+      "categoryId": "contract",
+      "startDate": "",
+      "dueDate": "2026-12-12",
+      "advanceDays": 7,
+      "note": "审核老师下周三上门，需准备内审记录与整改报告。",
+      "extras": [
+        {
+          "key": "证书编号",
+          "value": "ISO-9001-2026"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.084Z",
+      "updatedAt": "2026-12-11T07:15:47.084Z"
+    },
+    {
+      "id": "test-rec-05",
+      "title": "服务器托管续费",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-13",
+      "advanceDays": 3,
+      "note": "机房年付有 9 折，走公司对公转账。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.085Z",
+      "updatedAt": "2026-12-11T07:15:47.085Z"
+    },
+    {
+      "id": "test-rec-06",
+      "title": "商标续展（第 35 类）",
+      "categoryId": "contract",
+      "startDate": "",
+      "dueDate": "2026-12-14",
+      "advanceDays": 7,
+      "note": "代理机构已出方案，需盖章回传扫描件。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.086Z",
+      "updatedAt": "2026-12-11T07:15:47.086Z"
+    },
+    {
+      "id": "test-rec-07",
+      "title": "车辆保养（沪A·8F672）",
+      "categoryId": "vehicle",
+      "startDate": "2026-09-07",
+      "dueDate": "2026-12-17",
+      "advanceDays": 15,
+      "note": "机油机滤 + 空调滤芯，顺带检查刹车片。",
+      "extras": [
+        {
+          "key": "门店",
+          "value": "永达 4S 店"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.087Z",
+      "updatedAt": "2026-12-11T07:15:47.087Z"
+    },
+    {
+      "id": "test-rec-08",
+      "title": "年度审计报告",
+      "categoryId": "contract",
+      "startDate": "2026-02-14",
+      "dueDate": "2026-12-21",
+      "advanceDays": 15,
+      "note": "会计事务所初稿已出，待补充银行流水。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.087Z",
+      "updatedAt": "2026-12-11T07:15:47.087Z"
+    },
+    {
+      "id": "test-rec-09",
+      "title": "社保基数申报（已完成）",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-11-29",
+      "advanceDays": 3,
+      "note": "上月已在一网通办完成申报，无需再处理。",
+      "extras": [],
+      "attachments": [],
+      "status": "done",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.088Z",
+      "updatedAt": "2026-12-11T07:15:47.088Z"
+    },
+    {
+      "id": "test-rec-10",
+      "title": "办公室租赁合同续签（已完成）",
+      "categoryId": "contract",
+      "startDate": "2025-12-11",
+      "dueDate": "2026-11-21",
+      "advanceDays": 30,
+      "note": "已续签 3 年，押金沿用原合同。",
+      "extras": [],
+      "attachments": [],
+      "status": "done",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:15:47.088Z",
+      "updatedAt": "2026-12-11T07:15:47.088Z"
+    }
+  ]
+}

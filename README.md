@@ -30,21 +30,6 @@ Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各
 
 深色主题见 `docs/screenshots/main-dark.png`。
 
-## 安装包（推荐发给别人）
-
-执行 `pnpm installer`（即 `electron-builder --win nsis --x64`），生成 `release\installer\格远·事件提醒-Setup-<版本>.exe`（约 83 MB）。
-
-把**这一个 exe** 发给对方即可，双击安装：
-
-- 全机器安装（会弹 UAC 请求管理员权限），默认装到 `C:\Program Files\格远·事件提醒`
-- 自动创建桌面与开始菜单快捷方式；可在「设置 → 应用」里正常卸载
-- 卸载时默认**保留** `%APPDATA%\项目提醒器` 数据，不会误删
-- 安装包没有代码签名，对方首次运行可能看到 SmartScreen 提示，点「更多信息 → 仍要运行」即可
-- 首次启动默认开启开机自启（可在设置里关掉）
-- 安装目录内会附带《格远·事件提醒-使用说明.pdf》，离线也能查看
-
-只想免安装拷贝：直接分发 `release\installer\win-unpacked\` 整个目录即可（绿色版）。
-
 ## 构建与运行
 
 仓库只包含源码，不包含打包产物；执行 `pnpm pack` 会在 `release\1.1.2\格远·事件提醒-win32-x64\` 下生成 `格远·事件提醒.exe`。
@@ -72,7 +57,9 @@ pnpm seed:test -- --clean              # 删除之前插入的测试数据
 pnpm seed:test -- --export=tests.json  # 只生成 JSON，不碰数据目录
 ```
 
-没有 Node.js 的电脑也能用：在任意机器上 `--export` 出一个 `tests.json`，拷过去后在程序里「设置 → 从 JSON 导入（合并）」即可，重复导入不会产生重复项目。
+没有 Node.js 的电脑也能用：仓库根目录已经放了一份 [`tests.json`](tests.json)，拷过去后在程序里「设置 → 从 JSON 导入（合并）」即可，重复导入不会产生重复项目（文件里的 10 条 id 固定为 `test-rec-01`~`test-rec-10`）。
+
+> `tests.json` 是按 2026-12-11 生成的；过一段时间后那些「临近到期」的项目会变成逾期。想要新鲜日期，重新执行 `pnpm seed:test -- --export=tests.json` 即可。
 
 ## 数据位置与备份
 

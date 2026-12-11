@@ -17,7 +17,7 @@
     "seed": "node scripts/seed-demo.js",
     "seed:test": "node scripts/add-test-data.js",
     "icons": "python scripts/make-icons.py",
-    "pack": "node node_modules/@electron/packager/bin/electron-packager.js . \"格远·事件提醒\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=release/1.1.2 --overwrite --asar --prune=true --app-version=1.1.2 --ignore=\"^/(\\.tmp|dist|dist2|dist-old|release|tests|scripts|docs|\\.git|\\.cache|\\.pnpm-store)(/|$)\" --ignore=\"^/(pnpm-lock\\.yaml|pnpm-workspace\\.yaml|README\\.md|AGENTS\\.md|一键插入测试数据\\.cmd)$\"",
+    "pack": "node node_modules/@electron/packager/bin/electron-packager.js . \"格远·事件提醒\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=release/1.1.2 --overwrite --asar --prune=true --app-version=1.1.2 --ignore=\"^/(\\.tmp|dist|dist2|dist-old|release|tests|scripts|docs|\\.git|\\.cache|\\.pnpm-store)(/|$)\" --ignore=\"^/(pnpm-lock\\.yaml|pnpm-workspace\\.yaml|README\\.md|AGENTS\\.md|一键插入测试数据\\.cmd|tests\\.json)$\"",
     "installer": "electron-builder --win nsis --x64 --publish never"
   },
   "build": {
