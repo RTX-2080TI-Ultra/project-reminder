@@ -19,6 +19,7 @@ class Notifier {
     this.rootDir = rootDir;
     this.popupWin = null;
     this.popupPayload = null;
+    this.popupRaiseTimers = [];
     // 弹窗渲染进程就绪后主动索取数据，避免 ready-to-show 早于监听注册导致列表为空
     ipcMain.on('popup:ready', () => {
       if (this.popupWin && !this.popupWin.isDestroyed() && this.popupPayload) {
@@ -144,6 +145,38 @@ class Notifier {
     win.setPosition(Math.max(area.x, x), Math.max(area.y, y));
   }
 
+  /**
+   * 重新声明置顶。
+   * 实测（Windows 10 22H2 + Electron 33）：窗口隐藏时设置的 alwaysOnTop 会被丢弃，
+   * 且显示后也要用 'screen-saver' 层级才会真正写入 WS_EX_TOPMOST——
+   * 同一窗口显示后用 'floating'（或省略 level）时 HWND 仍是 ex=0x0，用 'screen-saver' 才是 ex=0x8。
+   * 因此每次 showInactive() 之后都要重新声明一次。
+   */
+  bringToFront() {
+    const win = this.popupWin;
+    if (!win || win.isDestroyed()) return;
+    try {
+      win.setAlwaysOnTop(true, 'screen-saver');
+      win.moveTop();
+    } catch (err) {
+      console.error('[notifier] 设置弹窗置顶失败:', err);
+    }
+  }
+
+  clearRaiseTimers() {
+    for (const timer of this.popupRaiseTimers) clearTimeout(timer);
+    this.popupRaiseTimers = [];
+  }
+
+  /** 显示并置顶：先显示窗口，再声明 topmost，首帧后再补一次（DWM 可能重排 z 序） */
+  showWithTopmost(win) {
+    win.showInactive();
+    this.bringToFront();
+    this.clearRaiseTimers();
+    this.popupRaiseTimers.push(setTimeout(() => this.bringToFront(), 250));
+    this.popupRaiseTimers.push(setTimeout(() => this.bringToFront(), 1000));
+  }
+
   showPopup(payload) {
     this.popupPayload = payload;
     const { width, height } = this.popupSize(payload.length);
@@ -151,7 +184,7 @@ class Notifier {
       this.popupWin.setSize(width, height);
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
-      this.popupWin.showInactive();
+      this.showWithTopmost(this.popupWin);
       return;
     }
     this.popupWin = new BrowserWindow({
@@ -177,7 +210,7 @@ class Notifier {
         spellcheck: false,
       },
     });
-    this.popupWin.setAlwaysOnTop(true, 'floating');
+    this.popupWin.setAlwaysOnTop(true, 'screen-saver');
     this.popupErrors = [];
     this.popupWin.webContents.on('console-message', (_event, level, message, line, source) => {
       if (level >= 3) this.popupErrors.push(`${source}:${line} ${message}`);
@@ -190,14 +223,17 @@ class Notifier {
       if (!this.popupWin || this.popupWin.isDestroyed()) return;
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
-      this.popupWin.showInactive();
+      this.showWithTopmost(this.popupWin);
     });
+    this.popupWin.on('show', () => this.bringToFront());
     this.popupWin.on('closed', () => {
+      this.clearRaiseTimers();
       this.popupWin = null;
     });
   }
 
   closePopup() {
+    this.clearRaiseTimers();
     if (this.popupWin && !this.popupWin.isDestroyed()) this.popupWin.close();
     this.popupWin = null;
   }

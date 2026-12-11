@@ -1,6 +1,6 @@
 # 格远·事件提醒
 
-Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各类「有到期日」的项目与待办，按自定义提前天数自动提醒。当前版本 **v1.1.2**。
+Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各类「有到期日」的项目与待办，按自定义提前天数自动提醒。当前版本 **v1.1.3**。
 
 > 说明：程序与数据目录沿用旧名「项目提醒器」（`%APPDATA%\项目提醒器`），以兼容历史数据，不影响界面显示的名称。
 
@@ -32,7 +32,7 @@ Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各
 
 ## 构建与运行
 
-仓库只包含源码，不包含打包产物；执行 `pnpm pack` 会在 `release\1.1.2\格远·事件提醒-win32-x64\` 下生成 `格远·事件提醒.exe`。
+仓库只包含源码，不包含打包产物；执行 `pnpm pack` 会在 `release\1.1.3\格远·事件提醒-win32-x64\` 下生成 `格远·事件提醒.exe`。
 
 双击即可运行，无需额外安装 Node.js 或 .NET。首次启动会创建数据目录与内置分类。
 
@@ -81,12 +81,17 @@ pnpm test               # 单元测试（store / reminders）
 pnpm test:ui            # 界面端到端流程测试（Electron 内执行）
 pnpm seed               # 生成演示数据（.tmp/demo-data，仅供体验）
 pnpm seed:test          # 向正式数据目录插入 10 条测试数据（见上一节）
+pnpm popup:diag         # 弹窗置顶自检，结果写 .tmp/popup-diag.json
 pnpm icons              # 重新生成图标（需 Python + Pillow）
-pnpm pack               # 打包到 release/1.1.2/（@electron/packager）
+pnpm pack               # 打包到 release/1.1.3/（@electron/packager）
 pnpm installer          # 生成 Windows 安装包到 release/installer/（需 pnpm 在 PATH 中）
 ```
 
-开发提示：`pnpm start -- --dev` 打开调试菜单；`--data-dir=目录` 可指定独立数据目录，便于测试。
+开发提示：`pnpm start -- --dev` 打开调试菜单；`--data-dir=目录` 可指定独立数据目录，便于测试；`--popup-diag=文件` 连续 3 轮自检提醒卡片是否真的处于置顶层（结果 JSON 里 `allTopmost` 为 true 即正常）。
+
+## 已知问题修复
+
+- **v1.1.3**：修复部分 Windows 电脑上右下角提醒卡片被其它窗口遮挡的问题。原因是窗口在隐藏状态下设置的置顶属性会被系统丢弃，现在改为卡片显示后重新声明置顶（并在首帧后再补一次），不改动任何提醒规则。
 
 ## 目录结构
 
@@ -97,7 +102,7 @@ renderer/  界面：index.html / app.js / styles.css、提醒卡片 popup.*
 tests/     单元测试与 UI 流程测试
 scripts/   演示数据、图标生成
 build/     图标资源
-release/   打包输出（不入库，当前版本 1.1.2 在 release/1.1.2/）
+release/   打包输出（不入库，当前版本 1.1.3 在 release/1.1.3/）
 ```
 
 ## 提醒规则说明

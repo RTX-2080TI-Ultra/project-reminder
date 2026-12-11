@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, Menu, nativeTheme, powerMonitor, shell } = require('electron');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
@@ -214,7 +215,8 @@ function attachAutomation(win) {
   const shot = argValue('screenshot');
   const smoke = argValue('smoke');
   const uiTest = argValue('ui-test');
-  if (!shot && !smoke && !uiTest) return;
+  const popupDiag = argValue('popup-diag');
+  if (!shot && !smoke && !uiTest && !popupDiag) return;
 
   const errors = [];
   win.webContents.on('console-message', (_event, level, message, line, source) => {
@@ -269,6 +271,39 @@ function attachAutomation(win) {
       fs.writeFileSync(target, image.toPNG());
       console.log(`[screenshot] saved ${target}`);
       app.exit(0);
+      return;
+    }
+    if (popupDiag) {
+      // 弹窗置顶自检：连续 3 轮「显示 → 读 isAlwaysOnTop → 关闭」，用于回归验证各机器是否真的置顶
+      const target = path.resolve(ROOT, typeof popupDiag === 'string' ? popupDiag : '.tmp/popup-diag.json');
+      const rounds = [];
+      await wait(800);
+      for (let i = 0; i < 3; i += 1) {
+        notifier.preview();
+        await wait(400);
+        const popup = notifier.popupWin;
+        const alive = Boolean(popup && !popup.isDestroyed());
+        rounds.push({
+          round: i + 1,
+          created: alive,
+          visible: alive && popup.isVisible(),
+          topmost: alive && popup.isAlwaysOnTop(),
+        });
+        notifier.closePopup();
+        await wait(200);
+      }
+      const data = {
+        allTopmost: rounds.every((r) => r.topmost),
+        rounds,
+        platform: process.platform,
+        electronVersion: process.versions.electron,
+        os: `${os.release()} ${os.arch()}`,
+        dataDir: store ? store.dir : null,
+      };
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, JSON.stringify(data, null, 2), 'utf8');
+      console.log(`[popup-diag] ${JSON.stringify(data)}`);
+      app.exit(data.allTopmost ? 0 : 1);
       return;
     }
     if (typeof smoke === 'string') {
@@ -404,7 +439,7 @@ async function bootstrap() {
 }
 
 function start() {
-  const singleInstance = !argValue('screenshot') && !argValue('smoke');
+  const singleInstance = !argValue('screenshot') && !argValue('smoke') && !argValue('popup-diag');
   if (singleInstance && !app.requestSingleInstanceLock()) {
     app.quit();
     return;
