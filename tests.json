@@ -1,7 +1,7 @@
 {
   "app": "project-reminder",
   "version": 1,
-  "exportedAt": "2026-12-11T07:15:47.089Z",
+  "exportedAt": "2026-12-11T07:19:14.372Z",
   "settings": {
     "theme": "auto",
     "defaultAdvanceDays": 3,
@@ -58,8 +58,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.077Z",
-      "updatedAt": "2026-12-11T07:15:47.077Z"
+      "createdAt": "2026-12-11T07:19:14.340Z",
+      "updatedAt": "2026-12-11T07:19:14.340Z"
     },
     {
       "id": "test-rec-02",
@@ -87,8 +87,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.081Z",
-      "updatedAt": "2026-12-11T07:15:47.081Z"
+      "createdAt": "2026-12-11T07:19:14.343Z",
+      "updatedAt": "2026-12-11T07:19:14.343Z"
     },
     {
       "id": "test-rec-03",
@@ -107,8 +107,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.083Z",
-      "updatedAt": "2026-12-11T07:15:47.083Z"
+      "createdAt": "2026-12-11T07:19:14.346Z",
+      "updatedAt": "2026-12-11T07:19:14.346Z"
     },
     {
       "id": "test-rec-04",
@@ -132,8 +132,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.084Z",
-      "updatedAt": "2026-12-11T07:15:47.084Z"
+      "createdAt": "2026-12-11T07:19:14.348Z",
+      "updatedAt": "2026-12-11T07:19:14.348Z"
     },
     {
       "id": "test-rec-05",
@@ -152,8 +152,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.085Z",
-      "updatedAt": "2026-12-11T07:15:47.085Z"
+      "createdAt": "2026-12-11T07:19:14.349Z",
+      "updatedAt": "2026-12-11T07:19:14.349Z"
     },
     {
       "id": "test-rec-06",
@@ -172,8 +172,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.086Z",
-      "updatedAt": "2026-12-11T07:15:47.086Z"
+      "createdAt": "2026-12-11T07:19:14.351Z",
+      "updatedAt": "2026-12-11T07:19:14.351Z"
     },
     {
       "id": "test-rec-07",
@@ -197,8 +197,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.087Z",
-      "updatedAt": "2026-12-11T07:15:47.087Z"
+      "createdAt": "2026-12-11T07:19:14.352Z",
+      "updatedAt": "2026-12-11T07:19:14.352Z"
     },
     {
       "id": "test-rec-08",
@@ -217,8 +217,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.087Z",
-      "updatedAt": "2026-12-11T07:15:47.087Z"
+      "createdAt": "2026-12-11T07:19:14.353Z",
+      "updatedAt": "2026-12-11T07:19:14.353Z"
     },
     {
       "id": "test-rec-09",
@@ -237,8 +237,8 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.088Z",
-      "updatedAt": "2026-12-11T07:15:47.088Z"
+      "createdAt": "2026-12-11T07:19:14.354Z",
+      "updatedAt": "2026-12-11T07:19:14.354Z"
     },
     {
       "id": "test-rec-10",
@@ -257,8 +257,228 @@
         "acknowledgedFor": null,
         "snoozeUntil": null
       },
-      "createdAt": "2026-12-11T07:15:47.088Z",
-      "updatedAt": "2026-12-11T07:15:47.088Z"
+      "createdAt": "2026-12-11T07:19:14.355Z",
+      "updatedAt": "2026-12-11T07:19:14.355Z"
+    },
+    {
+      "id": "test-rec-11",
+      "title": "供应商对账（华东区）",
+      "categoryId": "contract",
+      "startDate": "2026-10-12",
+      "dueDate": "2026-12-15",
+      "advanceDays": 7,
+      "note": "本月对账单需盖章回传，逾期影响开票。",
+      "extras": [
+        {
+          "key": "账期",
+          "value": "30 天"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.356Z",
+      "updatedAt": "2026-12-11T07:19:14.356Z"
+    },
+    {
+      "id": "test-rec-12",
+      "title": "消防设备年检",
+      "categoryId": "uncategorized",
+      "startDate": "2025-12-26",
+      "dueDate": "2026-12-06",
+      "advanceDays": 7,
+      "note": "物业已二次催办，本周必须预约检测机构上门。",
+      "extras": [
+        {
+          "key": "检测机构",
+          "value": "沪安消防"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.357Z",
+      "updatedAt": "2026-12-11T07:19:14.357Z"
+    },
+    {
+      "id": "test-rec-13",
+      "title": "员工体检预约",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-19",
+      "advanceDays": 15,
+      "note": "体检机构下月排期紧张，先锁定人数再定日期。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.358Z",
+      "updatedAt": "2026-12-11T07:19:14.358Z"
+    },
+    {
+      "id": "test-rec-14",
+      "title": "域名与 SSL 证书续费",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-20",
+      "advanceDays": 10,
+      "note": "到期前会触发双向解析告警，建议提前续费。",
+      "extras": [
+        {
+          "key": "域名",
+          "value": "gy-event.com"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.363Z",
+      "updatedAt": "2026-12-11T07:19:14.363Z"
+    },
+    {
+      "id": "test-rec-15",
+      "title": "新车首保（沪B·3K219）",
+      "categoryId": "vehicle",
+      "startDate": "2026-11-27",
+      "dueDate": "2026-12-31",
+      "advanceDays": 15,
+      "note": "行驶 5000 km 或 3 个月，以先到为准。",
+      "extras": [
+        {
+          "key": "里程",
+          "value": "4,100 km"
+        }
+      ],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.365Z",
+      "updatedAt": "2026-12-11T07:19:14.365Z"
+    },
+    {
+      "id": "test-rec-16",
+      "title": "租赁押金退还跟进",
+      "categoryId": "contract",
+      "startDate": "2025-11-06",
+      "dueDate": "2027-01-10",
+      "advanceDays": 30,
+      "note": "搬离后 30 个工作日内退还，需附验收单。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.366Z",
+      "updatedAt": "2026-12-11T07:19:14.366Z"
+    },
+    {
+      "id": "test-rec-17",
+      "title": "年度安全培训",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-23",
+      "advanceDays": 15,
+      "note": "全员线上课程，12 月底前完成学时。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.367Z",
+      "updatedAt": "2026-12-11T07:19:14.367Z"
+    },
+    {
+      "id": "test-rec-18",
+      "title": "办公耗材补货",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-17",
+      "advanceDays": 7,
+      "note": "行政已汇总需求，走企业购月结。",
+      "extras": [],
+      "attachments": [],
+      "status": "active",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.368Z",
+      "updatedAt": "2026-12-11T07:19:14.368Z"
+    },
+    {
+      "id": "test-rec-19",
+      "title": "员工社保增减员（已完成）",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-11-26",
+      "advanceDays": 3,
+      "note": "上月 15 日前已在系统提交。",
+      "extras": [],
+      "attachments": [],
+      "status": "done",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.369Z",
+      "updatedAt": "2026-12-11T07:19:14.369Z"
+    },
+    {
+      "id": "test-rec-20",
+      "title": "办公用品采购（已完成）",
+      "categoryId": "uncategorized",
+      "startDate": "",
+      "dueDate": "2026-12-03",
+      "advanceDays": 3,
+      "note": "已到货入库，发票已交财务。",
+      "extras": [],
+      "attachments": [],
+      "status": "done",
+      "reminder": {
+        "lastNotifiedOn": null,
+        "notifiedDueDate": null,
+        "acknowledgedFor": null,
+        "snoozeUntil": null
+      },
+      "createdAt": "2026-12-11T07:19:14.370Z",
+      "updatedAt": "2026-12-11T07:19:14.370Z"
     }
   ]
 }
