@@ -39,6 +39,12 @@
       "build/tray.png",
       "package.json"
     ],
+    "extraFiles": [
+      {
+        "from": "docs/格远·事件提醒-使用说明.pdf",
+        "to": "."
+      }
+    ],
     "win": {
       "target": [
         {
