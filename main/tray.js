@@ -17,14 +17,14 @@ function loadImage(rootDir, name) {
 function createTray({ rootDir, showMain, checkNow, getAutoLaunch, setAutoLaunch, openDataDir, quit }) {
   const icon = loadImage(rootDir, 'tray.png');
   const tray = new Tray(icon.isEmpty() ? loadImage(rootDir, 'icon.png') : icon);
-  tray.setToolTip('格远·事件提醒器');
+  tray.setToolTip('格远·事件提醒');
   tray.on('click', () => showMain());
   tray.on('double-click', () => showMain());
 
   const buildMenu = () => {
     const autoLaunch = getAutoLaunch ? Boolean(getAutoLaunch()) : false;
     const menu = Menu.buildFromTemplate([
-      { label: '打开格远·事件提醒器', click: () => showMain() },
+      { label: '打开格远·事件提醒', click: () => showMain() },
       { label: '立即检查提醒', click: () => checkNow && checkNow() },
       { type: 'separator' },
       {

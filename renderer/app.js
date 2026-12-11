@@ -904,15 +904,15 @@ function openSettings() {
         </div>
         <div class="settings-row">
           <div class="s-main">
-            <div class="s-title">每天重复提醒</div>
-            <div class="s-sub">未处理的提醒每天重新弹出一次</div>
+            <div class="s-title">按检查频率重复提醒</div>
+            <div class="s-sub">未处理的项目每次检查都会重新提醒；关闭后每天最多提醒一次</div>
           </div>
           <button class="switch ${s.repeatDaily ? 'on' : ''}" data-switch="repeatDaily" role="switch"></button>
         </div>
         <div class="settings-row">
           <div class="s-main">
             <div class="s-title">桌面弹窗卡片</div>
-            <div class="s-sub">逾期或当天到期的项目在右下角弹出提醒卡片</div>
+            <div class="s-sub">所有进入提醒窗口的项目（含提前提醒）都会在右下角弹出卡片</div>
           </div>
           <button class="switch ${s.popupEnabled ? 'on' : ''}" data-switch="popupEnabled" role="switch"></button>
         </div>
@@ -977,7 +977,7 @@ function openSettings() {
     </div>
 
     <div style="text-align:center;color:var(--text-3);font-size:11.5px;padding-bottom:4px">
-      格远·事件提醒器 v${esc(app.appVersion)} · 数据保存在本机，不会上传
+      格远·事件提醒 v${esc(app.appVersion)} · 数据保存在本机，不会上传
     </div>`;
 
   const ref = openModal({
@@ -1076,8 +1076,10 @@ function openSettings() {
 
       overlay.querySelector('#s-check').addEventListener('click', async () => {
         try {
-          await api.refreshNow();
-          toast('已检查，若有到期项目会立即提醒');
+          const result = await api.refreshNow();
+          const count = result && Number(result.count) ? Number(result.count) : 0;
+          if (count > 0) toast(`已检查：${count} 项需要提醒`);
+          else toast('已检查：当前没有需要提醒的项目');
         } catch (err) {
           toastError(err);
         }

@@ -154,8 +154,8 @@ function registerIpc(ctx) {
   });
 
   handle('app:refresh-now', () => {
-    scheduler.check();
-    return true;
+    const result = scheduler.checkNow();
+    return { count: (result.notified || []).length };
   });
 
   ipcMain.on('popup:action', (_e, payload) => {

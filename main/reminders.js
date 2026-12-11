@@ -79,25 +79,28 @@ function advanceOf(record, settings) {
 }
 
 /**
- * 是否应当在本次检查中提醒。
- * 规则：仅 active、有合法到期日、未对当前到期日确认过、未处于稍后提醒期、
- * 已进入提醒窗口（含逾期），且当天未提醒过（或关闭了每日重复）。
+ * 是否应当在本次检查中提醒（只判断“是否到期/是否该管”，不做当天去重）。
+ * 规则：仅 active、有合法到期日、未对当前到期日确认过、未处于稍后提醒期、已进入提醒窗口（含逾期）。
+ * “每天只提醒一次”的去重交给调度层（repeatDaily 开关）。
  */
 function shouldNotify(record, settings, now = new Date()) {
   if (!record || record.status !== 'active') return false;
   if (!isYMD(record.dueDate)) return false;
-  const today = todayYMD(now);
   const rem = record.reminder || {};
   if (rem.acknowledgedFor === record.dueDate) return false;
   if (rem.snoozeUntil) {
     const until = Date.parse(rem.snoozeUntil);
     if (Number.isFinite(until) && until > now.getTime()) return false;
   }
-  const daysLeft = daysBetween(today, record.dueDate);
+  const daysLeft = daysBetween(todayYMD(now), record.dueDate);
   if (daysLeft > advanceOf(record, settings)) return false;
-  if (rem.lastNotifiedOn === today) return false;
-  if (settings.repeatDaily === false && rem.notifiedDueDate === record.dueDate) return false;
   return true;
+}
+
+/** 当天是否已经提醒过（供调度层做“每天最多一次”判断） */
+function notifiedToday(record, now = new Date()) {
+  const rem = record && record.reminder;
+  return Boolean(rem && rem.lastNotifiedOn === todayYMD(now));
 }
 
 /**
@@ -157,6 +160,7 @@ module.exports = {
   describeItem,
   evaluate,
   isYMD,
+  notifiedToday,
   shouldNotify,
   todayYMD,
   urgencyOf,

@@ -3,8 +3,7 @@
 const { BrowserWindow, Notification, ipcMain, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-
-const URGENT = new Set(['overdue', 'today']);
+const { notifiedToday } = require('./reminders');
 
 function lineOf({ record, daysLeft }) {
   if (daysLeft < 0) return `${record.title}：已逾期 ${Math.abs(daysLeft)} 天`;
@@ -47,17 +46,29 @@ class Notifier {
     }));
   }
 
-  notifyDue(items) {
-    if (!items.length) return;
+  /**
+   * 触发一次提醒。
+   * - 弹窗卡片：所有进入提醒窗口的项目都展示（含提前提醒），每次检查都可再次弹出；
+   * - 系统通知：同一批项目每天最多一次（手动强制检查时不受限），避免每小时刷屏。
+   */
+  notifyDue(items, { force = false } = {}) {
+    if (!items || !items.length) return;
     const payload = this.toPayload(items);
-    const title = items.length === 1 ? '到期提醒' : `${items.length} 个项目需要关注`;
-    const body = payload.slice(0, 4).map((p) => {
-      if (p.daysLeft < 0) return `· ${p.categoryName}「${p.title}」已逾期 ${-p.daysLeft} 天`;
-      if (p.daysLeft === 0) return `· ${p.categoryName}「${p.title}」今天到期`;
-      return `· ${p.categoryName}「${p.title}」${p.daysLeft} 天后到期`;
-    }).join('\n');
-    this.showSystemNotification(title, body, () => this.openFirst(items[0]));
-    if (this.store.state.settings.popupEnabled && items.some((i) => URGENT.has(i.urgency))) {
+
+    const toastItems = force ? items : items.filter((item) => !notifiedToday(item.record));
+    if (toastItems.length) {
+      const toastPayload = force ? payload : this.toPayload(toastItems);
+      const title = toastPayload.length === 1 ? '到期提醒' : `${toastPayload.length} 个项目需要关注`;
+      const body = toastPayload.slice(0, 4).map((p) => {
+        if (p.daysLeft < 0) return `· ${p.categoryName}「${p.title}」已逾期 ${-p.daysLeft} 天`;
+        if (p.daysLeft === 0) return `· ${p.categoryName}「${p.title}」今天到期`;
+        return `· ${p.categoryName}「${p.title}」${p.daysLeft} 天后到期`;
+      }).join('\n');
+      const target = toastItems[0];
+      this.showSystemNotification(title, body, () => this.openFirst(target));
+    }
+
+    if (this.store.state.settings.popupEnabled) {
       this.showPopup(payload);
     }
   }
@@ -140,7 +151,7 @@ class Notifier {
       this.popupWin.setSize(width, height);
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
-      this.popupWin.show();
+      this.popupWin.showInactive();
       return;
     }
     this.popupWin = new BrowserWindow({
@@ -179,7 +190,7 @@ class Notifier {
       if (!this.popupWin || this.popupWin.isDestroyed()) return;
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
-      this.popupWin.show();
+      this.popupWin.showInactive();
     });
     this.popupWin.on('closed', () => {
       this.popupWin = null;

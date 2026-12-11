@@ -144,7 +144,7 @@ function createWindow() {
     minWidth: 980,
     minHeight: 640,
     show: false,
-    title: '格远·事件提醒器',
+    title: '格远·事件提醒',
     backgroundColor: resolvedTheme() === 'dark' ? '#101318' : '#F3F5F9',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
@@ -371,7 +371,7 @@ async function bootstrap() {
   trayApi = createTray({
     rootDir: ROOT,
     showMain,
-    checkNow: () => scheduler.check(),
+    checkNow: () => scheduler.checkNow(),
     getAutoLaunch: autoLaunchEnabled,
     setAutoLaunch: (enabled) => {
       store.updateSettings({ autoLaunch: enabled });

@@ -82,16 +82,23 @@ test('shouldNotify：已完成 / 已确认 / 稍后提醒', () => {
   assert.equal(R.shouldNotify(expiredSnooze, settings, NOW), true);
 });
 
-test('shouldNotify：每天最多一次 / 关闭重复提醒后只提醒一次', () => {
+test('shouldNotify：当天已提醒过不影响提醒资格（去重由调度层负责）', () => {
   const notifiedToday = rec({ reminder: { lastNotifiedOn: '2026-12-07' } });
-  assert.equal(R.shouldNotify(notifiedToday, settings, NOW), false);
+  assert.equal(R.shouldNotify(notifiedToday, settings, NOW), true);
+  assert.equal(R.notifiedToday(notifiedToday, NOW), true);
 
   const onceOnly = { ...settings, repeatDaily: false };
   const notifiedBefore = rec({ reminder: { lastNotifiedOn: '2026-12-01', notifiedDueDate: '2026-12-14' } });
-  assert.equal(R.shouldNotify(notifiedBefore, onceOnly, NOW), false);
-  // 到期日改了就要重新提醒（新到期日仍在提醒窗口内）
-  const rearmed = rec({ dueDate: '2026-12-10', reminder: { lastNotifiedOn: '2026-12-01', notifiedDueDate: '2026-12-14' } });
-  assert.equal(R.shouldNotify(rearmed, onceOnly, NOW), true);
+  assert.equal(R.shouldNotify(notifiedBefore, onceOnly, NOW), true);
+  assert.equal(R.notifiedToday(notifiedBefore, NOW), false);
+});
+
+test('shouldNotify：已确认 / 稍候仍会阻止提醒', () => {
+  assert.equal(R.shouldNotify(rec({ reminder: { acknowledgedFor: '2026-12-14' } }), settings, NOW), false);
+  const snoozed = rec({ reminder: { snoozeUntil: new Date(2026, 11, 7, 12, 0, 0).toISOString() } });
+  assert.equal(R.shouldNotify(snoozed, settings, NOW), false);
+  const expired = rec({ reminder: { snoozeUntil: new Date(2026, 11, 7, 9, 0, 0).toISOString() } });
+  assert.equal(R.shouldNotify(expired, settings, NOW), true);
 });
 
 test('shouldNotify：提前天数取自记录，缺省回退到设置', () => {
