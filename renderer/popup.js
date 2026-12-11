@@ -66,7 +66,8 @@
   });
 
   document.getElementById('popup-ack').addEventListener('click', () => {
-    action({ type: 'ack', ids: items.map((i) => i.id).filter(Boolean) });
+    // 与右上角关闭一致：只关闭提醒窗口，不修改任何项目状态
+    window.close();
   });
 
   document.getElementById('popup-snooze').addEventListener('click', () => {

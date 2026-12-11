@@ -25,7 +25,7 @@ const UNCATEGORIZED = {
 
 const DEFAULT_SETTINGS = {
   theme: 'auto',
-  defaultAdvanceDays: 7,
+  defaultAdvanceDays: 3,
   checkIntervalMinutes: 60,
   repeatDaily: true,
   popupEnabled: true,

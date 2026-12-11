@@ -159,9 +159,8 @@ function registerIpc(ctx) {
   });
 
   ipcMain.on('popup:action', (_e, payload) => {
-    const { type, ids, minutes } = payload || {};
-    if (type === 'ack') store.acknowledge(ids || []);
-    if (type === 'snooze') store.snooze(ids || [], minutes || 60);
+    const { type, ids } = payload || {};
+    if (type === 'snooze') store.snooze(ids || [], 60);
     if (type === 'open') {
       const id = ids && ids[0];
       ctx.showMain();
