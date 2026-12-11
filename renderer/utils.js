@@ -112,7 +112,18 @@ export function fmtBytes(size) {
 
 /* ------------------------------------------------------------ 提示 */
 
-let toastTimer = null;
+const MAX_TOASTS = 3;
+
+/** 淡出并移除一条提示；每条提示各自持有一个定时器，互不影响 */
+function dismissToast(node) {
+  if (!node || !node.isConnected) return;
+  clearTimeout(node.__toastTimer);
+  node.__toastTimer = null;
+  node.style.transition = 'opacity .2s ease, transform .2s ease';
+  node.style.opacity = '0';
+  node.style.transform = 'translateY(6px)';
+  setTimeout(() => node.remove(), 220);
+}
 
 export function toast(message, type = 'ok', duration = 2600) {
   const root = document.getElementById('toast-root');
@@ -121,13 +132,13 @@ export function toast(message, type = 'ok', duration = 2600) {
   node.className = `toast ${type === 'err' ? 'err' : 'ok'}`;
   node.innerHTML = `<span class="t-ico">${type === 'err' ? '⚠️' : '✅'}</span><span>${esc(message)}</span>`;
   root.appendChild(node);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    node.style.transition = 'opacity .2s ease, transform .2s ease';
-    node.style.opacity = '0';
-    node.style.transform = 'translateY(6px)';
-    setTimeout(() => node.remove(), 220);
-  }, duration);
+  node.__toastTimer = setTimeout(() => dismissToast(node), duration);
+  // 连续触发时不无限堆叠：超出上限直接收掉最旧的一条
+  while (root.children.length > MAX_TOASTS) {
+    const oldest = root.firstElementChild;
+    clearTimeout(oldest.__toastTimer);
+    oldest.remove();
+  }
 }
 
 export function toastError(err) {

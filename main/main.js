@@ -352,15 +352,6 @@ function applyAutoLaunch(enabled) {
   }
 }
 
-function autoLaunchEnabled() {
-  if (!app.isPackaged) return store ? Boolean(store.state.settings.autoLaunch) : false;
-  try {
-    return app.getLoginItemSettings().openAtLogin;
-  } catch (_) {
-    return store ? Boolean(store.state.settings.autoLaunch) : false;
-  }
-}
-
 function handleSettingsChanged(settings) {
   if (scheduler) scheduler.refresh();
   applyChrome();
@@ -407,12 +398,6 @@ async function bootstrap() {
     rootDir: ROOT,
     showMain,
     checkNow: () => scheduler.checkNow(),
-    getAutoLaunch: autoLaunchEnabled,
-    setAutoLaunch: (enabled) => {
-      store.updateSettings({ autoLaunch: enabled });
-      applyAutoLaunch(enabled);
-      if (trayApi) trayApi.refresh();
-    },
     openDataDir: () => shell.openPath(store.dir),
     quit: () => {
       isQuitting = true;

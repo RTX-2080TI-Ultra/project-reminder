@@ -160,7 +160,8 @@ function registerIpc(ctx) {
 
   ipcMain.on('popup:action', (_e, payload) => {
     const { type, ids } = payload || {};
-    if (type === 'snooze') store.snooze(ids || [], 60);
+    // 稍后提醒只在调度层推迟下一次自动检查，不改任何项目状态
+    if (type === 'snooze' && scheduler) scheduler.snooze(60);
     if (type === 'open') {
       const id = ids && ids[0];
       ctx.showMain();

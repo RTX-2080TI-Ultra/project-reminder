@@ -14,7 +14,7 @@ function loadImage(rootDir, name) {
 /**
  * 托盘：关窗不退出，后台继续检查提醒。
  */
-function createTray({ rootDir, showMain, checkNow, getAutoLaunch, setAutoLaunch, openDataDir, quit }) {
+function createTray({ rootDir, showMain, checkNow, openDataDir, quit }) {
   const icon = loadImage(rootDir, 'tray.png');
   const tray = new Tray(icon.isEmpty() ? loadImage(rootDir, 'icon.png') : icon);
   tray.setToolTip('格远·事件提醒');
@@ -22,20 +22,10 @@ function createTray({ rootDir, showMain, checkNow, getAutoLaunch, setAutoLaunch,
   tray.on('double-click', () => showMain());
 
   const buildMenu = () => {
-    const autoLaunch = getAutoLaunch ? Boolean(getAutoLaunch()) : false;
     const menu = Menu.buildFromTemplate([
       { label: '打开格远·事件提醒', click: () => showMain() },
       { label: '立即检查提醒', click: () => checkNow && checkNow() },
       { type: 'separator' },
-      {
-        label: '开机自动启动',
-        type: 'checkbox',
-        checked: autoLaunch,
-        click: (item) => {
-          setAutoLaunch && setAutoLaunch(Boolean(item.checked));
-          buildMenu();
-        },
-      },
       { label: '打开数据目录', click: () => openDataDir && openDataDir() },
       { type: 'separator' },
       { label: `版本 ${app.getVersion()}`, enabled: false },

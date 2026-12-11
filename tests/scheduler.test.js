@@ -128,3 +128,40 @@ test('调度：手动检查会带上当前提醒窗口内的所有项目', () =>
   scheduler.checkNow();
   assert.deepEqual(received.sort(), ['overdue', 'soon']);
 });
+
+test('调度：稍后提醒只推迟自动检查，不写项目状态', () => {
+  const record = makeRecord();
+  const store = makeStore([record]);
+  let dueCount = 0;
+  const scheduler = new Scheduler({ store, onDue: () => { dueCount += 1; } });
+
+  scheduler.snooze(60);
+  assert.equal(scheduler.isSnoozed(), true);
+
+  scheduler.check();
+  scheduler.check();
+  assert.equal(dueCount, 0);
+  assert.equal(record.reminder.snoozeUntil, null);
+  assert.equal(store.marked.length, 0);
+
+  // 手动检查仍然提醒，且不取消这个计时
+  scheduler.checkNow();
+  assert.equal(dueCount, 1);
+  assert.equal(scheduler.isSnoozed(), true);
+
+  scheduler.stop();
+});
+
+test('调度：稍后提醒到期后会再自动检查一次', async () => {
+  const record = makeRecord();
+  const store = makeStore([record]);
+  let dueCount = 0;
+  const scheduler = new Scheduler({ store, onDue: () => { dueCount += 1; } });
+
+  scheduler.snooze(0.002);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  assert.equal(dueCount, 1);
+  assert.equal(scheduler.isSnoozed(), false);
+  scheduler.stop();
+});

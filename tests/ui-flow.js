@@ -74,6 +74,27 @@
     const afterDelete = await findRecord('UI 测试项目');
     log('deleted', { gone: !afterDelete });
 
+    // 5. 连续弹出的提示会各自消失（回归：以前只有最后一条会消失）
+    click($('#new-record'));
+    await sleep(400);
+    setInput($('#f-title'), '');
+    click($('#f-save'));
+    await sleep(150);
+    click($('#f-save'));
+    await sleep(250);
+    const countToasts = () =>
+      Array.from(document.querySelectorAll('#toast-root .toast')).filter((node) =>
+        node.textContent.includes('请填写项目名称')
+      ).length;
+    const toastsShown = countToasts();
+    log('toast-stacked', { toastsShown });
+    await sleep(3200);
+    const toastsLeft = countToasts();
+    log('toast-cleared', { toastsLeft });
+    const closeBtn = $('.dialog [data-close]');
+    if (closeBtn) click(closeBtn);
+    await sleep(200);
+
     const ok =
       Boolean(created) &&
       created.categoryId !== 'uncategorized' &&
@@ -82,7 +103,9 @@
       doneRecord &&
       doneRecord.status === 'done' &&
       visibleRows === 1 &&
-      !afterDelete;
+      !afterDelete &&
+      toastsShown >= 2 &&
+      toastsLeft === 0;
     return { ok, steps };
   } catch (err) {
     return { ok: false, steps, error: String((err && err.stack) || err) };
