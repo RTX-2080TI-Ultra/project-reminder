@@ -106,6 +106,27 @@ test('设置校验与裁剪', () => withStore((store) => {
   assert.equal(store.getState().settings.theme, 'dark');
 }));
 
+test('设置：提醒声音默认开启，可开关且能持久化', () => {
+  const dir = tmpDir();
+  try {
+    const store = new Store(dir).init();
+    assert.equal(store.getState().settings.soundEnabled, true);
+    store.updateSettings({ soundEnabled: false });
+    assert.equal(store.getState().settings.soundEnabled, false);
+    // 重新加载后保持关闭
+    const again = new Store(dir).init();
+    assert.equal(again.getState().settings.soundEnabled, false);
+    // 老数据缺这个字段时回落到默认开启
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, 'data.json'), 'utf8'));
+    delete raw.settings.soundEnabled;
+    fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify(raw));
+    const legacy = new Store(dir).init();
+    assert.equal(legacy.getState().settings.soundEnabled, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('通知/确认/稍后提醒状态写入', () => withStore((store) => {
   const r = store.saveRecord({ title: 'A', dueDate: '2026-12-31' });
   store.markNotified([{ record: { id: r.id } }]);

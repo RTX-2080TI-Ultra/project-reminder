@@ -88,6 +88,29 @@
     render();
   });
 
+  // 提醒提示音：主进程只在「设置里开启声音」且确实是新一轮提醒时才发这个信号
+  let sound = null;
+  api.onPopupSound(() => {
+    try {
+      if (!sound) {
+        sound = new Audio('assets/notify.wav');
+        sound.volume = 0.7;
+        sound.preload = 'auto';
+      }
+      sound.currentTime = 0;
+      const playing = sound.play();
+      if (playing && typeof playing.then === 'function') {
+        playing
+          .then(() => { window.__soundPlayed = true; })
+          .catch((err) => { window.__soundError = String((err && err.message) || err); });
+      } else {
+        window.__soundPlayed = true;
+      }
+    } catch (err) {
+      window.__soundError = String((err && err.message) || err);
+    }
+  });
+
   // 通知主进程“我准备好了”，避免数据在监听注册前丢失
   api.popupReady();
   window.__popupReadySent = true;

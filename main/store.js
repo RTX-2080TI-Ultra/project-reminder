@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS = {
   checkIntervalMinutes: 60,
   repeatDaily: true,
   popupEnabled: true,
+  soundEnabled: true,
   autoLaunch: true,
   lastBackupDate: null,
 };
@@ -122,7 +123,7 @@ function normalizeState(raw) {
     state.settings.defaultAdvanceDays = clampAdvance(s.defaultAdvanceDays, DEFAULT_SETTINGS.defaultAdvanceDays);
     const interval = Number(s.checkIntervalMinutes);
     if (Number.isFinite(interval)) state.settings.checkIntervalMinutes = Math.max(5, Math.min(1440, Math.round(interval)));
-    for (const key of ['repeatDaily', 'popupEnabled', 'autoLaunch']) {
+    for (const key of ['repeatDaily', 'popupEnabled', 'soundEnabled', 'autoLaunch']) {
       if (typeof s[key] === 'boolean') state.settings[key] = s[key];
     }
     if (isYMD(s.lastBackupDate)) state.settings.lastBackupDate = s.lastBackupDate;
@@ -507,7 +508,7 @@ class Store {
       const n = Number(patch.checkIntervalMinutes);
       if (Number.isFinite(n)) s.checkIntervalMinutes = Math.max(5, Math.min(1440, Math.round(n)));
     }
-    for (const key of ['repeatDaily', 'popupEnabled', 'autoLaunch']) {
+    for (const key of ['repeatDaily', 'popupEnabled', 'soundEnabled', 'autoLaunch']) {
       if (typeof patch[key] === 'boolean') s[key] = patch[key];
     }
     this._touch();

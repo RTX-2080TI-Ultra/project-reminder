@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('api', {
   openAttachment: (relPath) => invoke('attachment:open', relPath),
   testNotification: () => invoke('reminder:test'),
   refreshNow: () => invoke('app:refresh-now'),
+  getChangelog: () => invoke('app:get-changelog'),
 
   popupAction: (payload) => ipcRenderer.send('popup:action', payload),
   popupReady: () => ipcRenderer.send('popup:ready'),
@@ -47,6 +48,7 @@ contextBridge.exposeInMainWorld('api', {
   onFocusRecord: (cb) => subscribe('app:focus-record', cb),
   onDevOpen: (cb) => subscribe('dev:open', cb),
   onPopupData: (cb) => subscribe('popup:data', cb),
+  onPopupSound: (cb) => subscribe('popup:sound', cb),
 
   platform: process.platform,
   electron: process.versions.electron,

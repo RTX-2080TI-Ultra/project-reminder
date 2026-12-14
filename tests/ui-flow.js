@@ -223,6 +223,37 @@
     const leftovers = await findRecord('分类测试项目');
     log('category-cleanup', { gone: !leftovers });
 
+    // 7. 设置：提醒声音开关 + 更新日志查看
+    click($('#open-settings'));
+    await sleep(500);
+    const soundSwitch = document.querySelector('[data-switch="soundEnabled"]');
+    const soundDefaultOn = Boolean(soundSwitch && soundSwitch.classList.contains('on'));
+    if (soundSwitch) click(soundSwitch);
+    await sleep(500);
+    const soundOff = (await getState()).settings.soundEnabled === false;
+    if (soundSwitch) click(soundSwitch);
+    await sleep(500);
+    const soundBackOn = (await getState()).settings.soundEnabled === true;
+    log('settings-sound', { soundDefaultOn, soundOff, soundBackOn });
+
+    click($('#s-changelog'));
+    await sleep(800);
+    const changelogEl = document.querySelector('.changelog');
+    const changelogText = changelogEl ? changelogEl.textContent : '';
+    const changelogHasVersion = changelogText.includes('V1.1.6');
+    const changelogOk = changelogHasVersion && changelogText.includes('提醒声音');
+    log('settings-changelog', { shown: Boolean(changelogEl), hasVersion: changelogHasVersion, changelogOk });
+
+    const overlays = document.querySelectorAll('.overlay');
+    if (overlays.length > 1) {
+      const last = overlays[overlays.length - 1].querySelector('[data-close]');
+      if (last) click(last);
+      await sleep(250);
+    }
+    const closeSettingsBtn = document.querySelector('.dialog [data-close]');
+    if (closeSettingsBtn) click(closeSettingsBtn);
+    await sleep(250);
+
     const ok =
       Boolean(created) &&
       created.categoryId !== 'uncategorized' &&
@@ -253,7 +284,11 @@
       uncategorizedLastAfterDelete &&
       builtinMenu.editEnabled &&
       builtinMenu.deleteDisabled &&
-      !leftovers;
+      !leftovers &&
+      soundDefaultOn &&
+      soundOff &&
+      soundBackOn &&
+      changelogOk;
     return { ok, steps };
   } catch (err) {
     return { ok: false, steps, error: String((err && err.stack) || err) };

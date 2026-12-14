@@ -5,6 +5,31 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { evaluate, todayYMD } = require('./reminders');
 
+const ROOT = path.join(__dirname, '..');
+
+/**
+ * 更新日志的位置：绿色版/开发环境在 app 根目录（asar 内也能读），
+ * NSIS 安装版由 extraFiles 放到 exe 同级目录，两边都试一遍。
+ */
+function changelogCandidates() {
+  return [
+    path.join(ROOT, '更新日志.txt'),
+    path.join(path.dirname(process.execPath), '更新日志.txt'),
+  ];
+}
+
+function readChangelog() {
+  for (const file of changelogCandidates()) {
+    try {
+      if (!fs.existsSync(file)) continue;
+      return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+    } catch (_) {
+      /* 换下一个位置再试 */
+    }
+  }
+  throw new Error('未找到更新日志文件（更新日志.txt）');
+}
+
 function toCsv(state) {
   const catName = new Map(state.categories.map((c) => [c.id, c.name]));
   const header = ['名称', '分类', '开始日期', '到期日期', '提前提醒天数', '状态', '备注', '自定义信息'];
@@ -157,6 +182,8 @@ function registerIpc(ctx) {
     const result = scheduler.checkNow();
     return { count: (result.notified || []).length };
   });
+
+  handle('app:get-changelog', () => readChangelog());
 
   ipcMain.on('popup:action', (_e, payload) => {
     const { type, ids } = payload || {};

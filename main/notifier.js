@@ -168,6 +168,19 @@ class Notifier {
     this.popupRaiseTimers = [];
   }
 
+  /** 弹窗出现时播放提示音（设置里关掉后完全不发信号，弹窗侧也不做音频处理） */
+  playSound() {
+    const win = this.popupWin;
+    if (!win || win.isDestroyed()) return;
+    const settings = (this.store && this.store.state && this.store.state.settings) || {};
+    if (!settings.soundEnabled) return;
+    try {
+      win.webContents.send('popup:sound');
+    } catch (err) {
+      console.error('[notifier] 播放提示音失败:', err);
+    }
+  }
+
   /** 显示并置顶：先显示窗口，再声明 topmost，首帧后再补一次（DWM 可能重排 z 序） */
   showWithTopmost(win) {
     win.showInactive();
@@ -185,6 +198,7 @@ class Notifier {
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
       this.showWithTopmost(this.popupWin);
+      this.playSound();
       return;
     }
     this.popupWin = new BrowserWindow({
@@ -208,6 +222,7 @@ class Notifier {
         nodeIntegration: false,
         sandbox: true,
         spellcheck: false,
+        autoplayPolicy: 'no-user-gesture-required',
       },
     });
     this.popupWin.setAlwaysOnTop(true, 'screen-saver');
@@ -224,6 +239,7 @@ class Notifier {
       this.positionPopup(this.popupWin, width, height);
       this.popupWin.webContents.send('popup:data', payload);
       this.showWithTopmost(this.popupWin);
+      this.playSound();
     });
     this.popupWin.on('show', () => this.bringToFront());
     this.popupWin.on('closed', () => {

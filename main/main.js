@@ -245,7 +245,7 @@ function attachAutomation(win) {
         if (popup && !popup.isDestroyed()) {
           const diag = await popup.webContents
             .executeJavaScript(
-              `({ items: document.querySelectorAll('.pitem').length, hasApi: Boolean(window.api), loaded: Boolean(window.__popupLoaded), got: window.__popupGot, readySent: Boolean(window.__popupReadySent), title: (document.getElementById('popup-title')||{}).textContent })`,
+              `({ items: document.querySelectorAll('.pitem').length, hasApi: Boolean(window.api), loaded: Boolean(window.__popupLoaded), got: window.__popupGot, readySent: Boolean(window.__popupReadySent), soundPlayed: Boolean(window.__soundPlayed), soundError: window.__soundError || null, title: (document.getElementById('popup-title')||{}).textContent })`,
               true
             )
             .catch((err) => ({ error: String(err) }));

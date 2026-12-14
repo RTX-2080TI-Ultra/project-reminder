@@ -995,6 +995,13 @@ function openSettings() {
         </div>
         <div class="settings-row">
           <div class="s-main">
+            <div class="s-title">提醒声音</div>
+            <div class="s-sub">弹窗出现时播放提示音，关闭后静音</div>
+          </div>
+          <button class="switch ${s.soundEnabled ? 'on' : ''}" data-switch="soundEnabled" role="switch"></button>
+        </div>
+        <div class="settings-row">
+          <div class="s-main">
             <div class="s-title">测试提醒</div>
             <div class="s-sub">发送一条系统通知和弹窗，验证提醒是否正常</div>
           </div>
@@ -1053,6 +1060,19 @@ function openSettings() {
       </div>
     </div>
 
+    <div class="settings-section">
+      <h4>关于</h4>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="s-main">
+            <div class="s-title">更新日志</div>
+            <div class="s-sub">查看各版本的功能变化与修复记录</div>
+          </div>
+          <button class="btn btn-sm" id="s-changelog">查看</button>
+        </div>
+      </div>
+    </div>
+
     <div style="text-align:center;color:var(--text-3);font-size:11.5px;padding-bottom:4px">
       格远·事件提醒 v${esc(app.appVersion)} · 数据保存在本机，不会上传
     </div>`;
@@ -1100,6 +1120,21 @@ function openSettings() {
         try {
           await api.testNotification();
           toast('已发送测试提醒');
+        } catch (err) {
+          toastError(err);
+        }
+      });
+
+      overlay.querySelector('#s-changelog').addEventListener('click', async () => {
+        try {
+          const text = await api.getChangelog();
+          openModal({
+            title: '更新日志',
+            subtitle: '格远·事件提醒 · 版本记录',
+            width: 620,
+            body: `<pre class="changelog">${esc(text || '暂无更新日志')}</pre>`,
+            footer: '<div class="spacer"></div><button class="btn btn-primary" data-close>知道了</button>',
+          });
         } catch (err) {
           toastError(err);
         }
