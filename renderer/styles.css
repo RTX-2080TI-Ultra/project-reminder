@@ -719,6 +719,8 @@ input, textarea { user-select: text; }
 .menu button:hover { background: var(--bg-soft); color: var(--text); }
 .menu button.danger { color: var(--danger); }
 .menu button.danger:hover { background: var(--danger-soft); }
+.menu button:disabled { color: var(--text-3); opacity: 0.5; cursor: default; }
+.menu button:disabled:hover { background: transparent; color: var(--text-3); }
 .menu .sep { height: 1px; margin: 5px 6px; background: var(--line); }
 .menu .menu-title { padding: 5px 10px 6px; font-size: 11px; color: var(--text-3); letter-spacing: 0.08em; }
 

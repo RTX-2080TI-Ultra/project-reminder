@@ -37,7 +37,11 @@ function defaultState() {
   return {
     version: SCHEMA_VERSION,
     settings: { ...DEFAULT_SETTINGS },
-    categories: BUILTIN_CATEGORIES.map((c) => ({ ...c })),
+    // 「未分类」始终存在并排在最后，作为删除分类后的兜底归属
+    categories: [
+      ...BUILTIN_CATEGORIES.map((c) => ({ ...c })),
+      { ...UNCATEGORIZED, order: BUILTIN_CATEGORIES.length },
+    ],
     records: [],
   };
 }

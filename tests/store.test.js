@@ -25,6 +25,8 @@ test('初始化生成默认数据与内置分类', () => withStore((store) => {
   const state = store.getState();
   assert.equal(state.categories.find((c) => c.id === 'contract').name, '合同文件');
   assert.equal(state.categories.find((c) => c.id === 'vehicle').name, '车辆保养');
+  // 「未分类」兜底分类从首次启动就存在，且排在最后
+  assert.equal(state.categories[state.categories.length - 1].id, 'uncategorized');
   assert.equal(state.records.length, 0);
   assert.equal(state.settings.defaultAdvanceDays, 3);
   assert.equal(fs.existsSync(path.join(store.dir, 'data.json')), true);

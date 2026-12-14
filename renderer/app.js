@@ -175,7 +175,12 @@ function renderCategories() {
   const list = $('#category-list');
   const active = activeRecords();
   const today = app.computed.today;
-  list.innerHTML = app.state.categories
+  // 「未分类」是兜底分类，始终排在最下方；其它分类保持原有相对顺序
+  const ordered = app.state.categories
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => (a.c.id === 'uncategorized') - (b.c.id === 'uncategorized') || a.i - b.i)
+    .map((x) => x.c);
+  list.innerHTML = ordered
     .map((c) => {
       const records = active.filter((r) => r.categoryId === c.id);
       const alert = records.filter((r) => {
@@ -350,20 +355,69 @@ function renderContent() {
 
 /* ------------------------------------------------------------ 行内菜单 */
 
+let menuCleanup = null;
+
 function closeMenu() {
+  if (menuCleanup) {
+    menuCleanup();
+    menuCleanup = null;
+  }
   if (app.menuEl) {
     app.menuEl.remove();
     app.menuEl = null;
   }
 }
 
+/** 按视口边界夹取坐标后定位菜单（需先挂到 DOM 上才能量到尺寸） */
+function placeMenu(menu, x, y) {
+  const mw = menu.offsetWidth;
+  const mh = menu.offsetHeight;
+  menu.style.left = `${Math.min(Math.max(12, x), window.innerWidth - mw - 12)}px`;
+  menu.style.top = `${Math.min(Math.max(12, y), window.innerHeight - mh - 12)}px`;
+}
+
+/** 把菜单挂到 body 上，并注册关闭时机 */
+function mountMenu(menu, x, y, onAction) {
+  document.body.appendChild(menu);
+  app.menuEl = menu;
+  placeMenu(menu, x, y);
+
+  if (onAction) {
+    menu.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.m || btn.dataset.cm;
+      closeMenu();
+      onAction(action);
+    });
+  }
+
+  // resize/blur 的 event.target 不是 Node，必须先判断类型
+  const onDoc = (event) => {
+    const target = event.target;
+    if (!(target instanceof Node) || !menu.contains(target)) closeMenu();
+  };
+  document.addEventListener('mousedown', onDoc, true);
+  window.addEventListener('resize', onDoc);
+  window.addEventListener('blur', onDoc);
+  menuCleanup = () => {
+    document.removeEventListener('mousedown', onDoc, true);
+    window.removeEventListener('resize', onDoc);
+    window.removeEventListener('blur', onDoc);
+  };
+}
+
+function buildMenu(html) {
+  const menu = document.createElement('div');
+  menu.className = 'menu';
+  menu.innerHTML = html;
+  return menu;
+}
+
 function openRowMenu(record, anchor) {
   closeMenu();
   const done = record.status === 'done';
-  const menu = document.createElement('div');
-  menu.className = 'menu';
-  menu.dataset.id = record.id;
-  menu.innerHTML = `
+  const menu = buildMenu(`
     <div class="menu-title">${esc(record.title)}</div>
     <button data-m="edit">✏️ 编辑项目</button>
     <button data-m="toggle">${done ? '↩️ 恢复进行中' : '✅ 标记完成'}</button>
@@ -371,41 +425,39 @@ function openRowMenu(record, anchor) {
     ${record.reminder && record.reminder.acknowledgedFor === record.dueDate ? '' : '<button data-m="ack">🔕 清除本次提醒</button>'}
     ${(record.attachments || []).length ? '<button data-m="attach">📎 打开第一个附件</button>' : ''}
     <div class="sep"></div>
-    <button data-m="delete" class="danger">🗑 删除项目</button>`;
-  document.body.appendChild(menu);
-  app.menuEl = menu;
+    <button data-m="delete" class="danger">🗑 删除项目</button>`);
+  menu.dataset.id = record.id;
 
+  // 锚在行的「更多操作」按钮上：右侧对齐，下方放不下就翻到上方
+  mountMenu(menu, 0, 0, (action) => handleRecordAction(action, record));
   const rect = anchor.getBoundingClientRect();
-  const mw = menu.offsetWidth;
   const mh = menu.offsetHeight;
-  let x = Math.min(rect.right - mw, window.innerWidth - mw - 12);
   let y = rect.bottom + 6;
   if (y + mh > window.innerHeight - 12) y = Math.max(12, rect.top - mh - 6);
-  menu.style.left = `${Math.max(12, x)}px`;
-  menu.style.top = `${y}px`;
-  menu.style.position = 'fixed';
+  placeMenu(menu, rect.right - menu.offsetWidth, y);
+}
 
-  menu.addEventListener('click', (event) => {
-    const btn = event.target.closest('button[data-m]');
-    if (!btn) return;
-    const action = btn.dataset.m;
-    closeMenu();
-    handleRecordAction(action, record);
+/** 分类右键菜单：改名 / 删除 */
+function openCategoryMenu(category, x, y) {
+  closeMenu();
+  const isUncategorized = category.id === 'uncategorized';
+  const canDelete = !category.builtin && !isUncategorized;
+  const deleteTip = isUncategorized
+    ? '「未分类」是系统兜底分类，不能删除'
+    : category.builtin
+      ? '内置分类不能删除'
+      : '';
+
+  const menu = buildMenu(`
+    <div class="menu-title">${esc(category.name)}</div>
+    <button data-cm="edit" ${isUncategorized ? 'disabled title="「未分类」不能改名"' : ''}>✏️ 修改分类</button>
+    <div class="sep"></div>
+    <button data-cm="delete" class="danger" ${canDelete ? '' : `disabled title="${esc(deleteTip)}"`}>🗑 删除分类</button>`);
+
+  mountMenu(menu, x, y, (action) => {
+    if (action === 'edit') openCategoryForm(category);
+    if (action === 'delete') confirmDeleteCategory(category);
   });
-
-  setTimeout(() => {
-    const onDoc = (event) => {
-      if (!menu.contains(event.target)) {
-        closeMenu();
-        document.removeEventListener('mousedown', onDoc, true);
-        window.removeEventListener('resize', onDoc);
-        window.removeEventListener('blur', onDoc);
-      }
-    };
-    document.addEventListener('mousedown', onDoc, true);
-    window.addEventListener('resize', onDoc);
-    window.addEventListener('blur', onDoc);
-  }, 0);
 }
 
 async function handleRecordAction(action, record) {
@@ -743,6 +795,28 @@ function openRecordForm(record = null) {
 
 /* ------------------------------------------------------------ 分类对话框 */
 
+/** 删除分类（右键菜单与编辑框里的删除按钮共用）：二次确认 + 项目归入未分类 */
+async function confirmDeleteCategory(category) {
+  const used = app.state.records.filter((r) => r.categoryId === category.id).length;
+  const ok = await confirmDialog({
+    title: '删除分类',
+    message: `删除分类「${category.name}」？\n${used ? `该分类下的 ${used} 个项目会自动归入「未分类」。` : '该分类下暂无项目。'}`,
+    okText: '删除',
+    danger: true,
+  });
+  if (!ok) return false;
+  try {
+    await api.deleteCategory(category.id);
+    if (app.filter.categoryId === category.id) app.filter.categoryId = null;
+    toast('分类已删除');
+    refresh();
+    return true;
+  } catch (err) {
+    toastError(err);
+    return false;
+  }
+}
+
 function openCategoryForm(category = null) {
   const isEdit = Boolean(category);
   const draft = {
@@ -818,6 +892,24 @@ function openCategoryForm(category = null) {
           name.focus();
           return;
         }
+        if (isEdit) {
+          // 不允许改成已有的分类名（服务端 saveCategory 也会再拦一次）
+          const duplicated = app.state.categories.some((c) => c.id !== category.id && c.name === value);
+          if (duplicated) {
+            toast('已存在同名分类', 'err');
+            name.focus();
+            return;
+          }
+          const renamed = value !== category.name;
+          const ok = await confirmDialog({
+            title: '修改分类',
+            message: renamed
+              ? `将「${category.name}」改为「${value}」。\n该分类下的 ${used} 个项目会一并显示为新名称。`
+              : `保存对分类「${category.name}」的修改？`,
+            okText: '确认修改',
+          });
+          if (!ok) return;
+        }
         try {
           await api.saveCategory({
             id: category ? category.id : undefined,
@@ -827,7 +919,7 @@ function openCategoryForm(category = null) {
             defaultAdvanceDays: Number(overlay.querySelector('#c-advance').value) || 7,
           });
           ref.close();
-          toast('分类已保存');
+          toast(isEdit ? '分类已修改' : '分类已保存');
           refresh();
         } catch (err) {
           toastError(err);
@@ -837,22 +929,7 @@ function openCategoryForm(category = null) {
       const delBtn = overlay.querySelector('#c-delete');
       if (delBtn) {
         delBtn.addEventListener('click', async () => {
-          const ok = await confirmDialog({
-            title: '删除分类',
-            message: `删除分类「${category.name}」？\n${used ? `该分类下的 ${used} 个项目会移动到「未分类」。` : '该分类下暂无项目。'}`,
-            okText: '删除',
-            danger: true,
-          });
-          if (!ok) return;
-          try {
-            await api.deleteCategory(category.id);
-            ref.close();
-            if (app.filter.categoryId === category.id) app.filter.categoryId = null;
-            toast('分类已删除');
-            refresh();
-          } catch (err) {
-            toastError(err);
-          }
+          if (await confirmDeleteCategory(category)) ref.close();
         });
       }
     },
@@ -1113,6 +1190,16 @@ function bindEvents() {
     app.filter.categoryId = btn.dataset.id;
     app.filter.view = 'all';
     renderAll();
+  });
+
+  // 分类右键：修改分类 / 删除分类
+  $('#category-list').addEventListener('contextmenu', (event) => {
+    const item = event.target.closest('.cat-item');
+    if (!item) return;
+    const category = app.state.categories.find((c) => c.id === item.dataset.id);
+    if (!category) return;
+    event.preventDefault();
+    openCategoryMenu(category, event.clientX, event.clientY);
   });
 
   let searchTimer = null;

@@ -95,6 +95,134 @@
     if (closeBtn) click(closeBtn);
     await sleep(200);
 
+    // 6. 分类右键菜单：改名（二次确认、重名拦截）、删除（项目归入未分类）、未分类固定最下
+    const openCatMenu = (id) => {
+      const item = document.querySelector(`#category-list .cat-item[data-id="${id}"]`);
+      if (!item) return false;
+      item.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 160, view: window })
+      );
+      return true;
+    };
+    const lastCatId = () => {
+      const items = Array.from(document.querySelectorAll('#category-list .cat-item'));
+      return items.length ? items[items.length - 1].dataset.id : null;
+    };
+
+    click($('#add-category'));
+    await sleep(400);
+    setInput($('#c-name'), '测试分类A');
+    click($('#c-save'));
+    await sleep(700);
+    let stateNow = await getState();
+    const catA = stateNow.categories.find((c) => c.name === '测试分类A');
+    const uncategorizedLastAfterCreate = lastCatId() === 'uncategorized';
+    log('category-created', { found: Boolean(catA), uncategorizedLast: uncategorizedLastAfterCreate });
+
+    // 在该分类下建一条项目，用于验证改名跟随与删除迁移
+    click($('#new-record'));
+    await sleep(400);
+    setInput($('#f-title'), '分类测试项目');
+    setInput($('#f-due'), '2099-02-01');
+    click($(`#f-cats [data-cat="${catA.id}"]`));
+    await sleep(120);
+    click($('#f-save'));
+    await sleep(800);
+    const catRecord = await findRecord('分类测试项目');
+    log('category-record-created', { found: Boolean(catRecord), categoryId: catRecord && catRecord.categoryId });
+
+    const menuOpened = openCatMenu(catA.id);
+    await sleep(250);
+    const catMenu = $('.menu');
+    const hasEditItem = Boolean(catMenu && catMenu.querySelector('[data-cm="edit"]'));
+    const hasDeleteItem = Boolean(catMenu && catMenu.querySelector('[data-cm="delete"]'));
+    log('category-menu', { menuOpened, hasEditItem, hasDeleteItem });
+
+    click(catMenu.querySelector('[data-cm="edit"]'));
+    await sleep(450);
+    const nameInput = $('#c-name');
+    const prefilled = Boolean(nameInput) && nameInput.value === '测试分类A';
+    setInput(nameInput, '测试分类B');
+    click($('#c-save'));
+    await sleep(350);
+    const renameConfirm = document.querySelector('[data-ok]');
+    const renameConfirmShown = Boolean(renameConfirm);
+    if (renameConfirm) click(renameConfirm);
+    await sleep(800);
+    stateNow = await getState();
+    const catRenamed = stateNow.categories.find((c) => c.name === '测试分类B');
+    const recordAfterRename = stateNow.records.find((r) => r.title === '分类测试项目');
+    log('category-renamed', {
+      prefilled,
+      renameConfirmShown,
+      found: Boolean(catRenamed),
+      sameId: Boolean(catRenamed) && Boolean(catA) && catRenamed.id === catA.id,
+      recordStillInCategory: Boolean(recordAfterRename) && recordAfterRename.categoryId === (catA && catA.id),
+    });
+
+    // 重名拦截：改成内置分类名应被拒绝
+    openCatMenu(catA.id);
+    await sleep(250);
+    click($('.menu [data-cm="edit"]'));
+    await sleep(450);
+    setInput($('#c-name'), '合同文件');
+    click($('#c-save'));
+    await sleep(300);
+    const duplicateToast = Array.from(document.querySelectorAll('#toast-root .toast')).some((node) =>
+      node.textContent.includes('已存在同名分类')
+    );
+    const stillNamedB = (await getState()).categories.some((c) => c.name === '测试分类B');
+    log('category-rename-duplicate', { duplicateToast, stillNamedB });
+    const cancelDialog = $('.dialog [data-close]');
+    if (cancelDialog) click(cancelDialog);
+    await sleep(200);
+
+    // 删除分类：二次确认 → 项目归入未分类
+    openCatMenu(catA.id);
+    await sleep(250);
+    click($('.menu [data-cm="delete"]'));
+    await sleep(350);
+    const deleteConfirm = document.querySelector('[data-ok]');
+    const deleteConfirmShown = Boolean(deleteConfirm);
+    if (deleteConfirm) click(deleteConfirm);
+    await sleep(800);
+    stateNow = await getState();
+    const categoryGone = !stateNow.categories.some((c) => c.id === (catA && catA.id));
+    const movedRecord = stateNow.records.find((r) => r.title === '分类测试项目');
+    const movedToUncategorized = Boolean(movedRecord) && movedRecord.categoryId === 'uncategorized';
+    const uncategorizedLastAfterDelete = lastCatId() === 'uncategorized';
+    log('category-deleted', { deleteConfirmShown, categoryGone, movedToUncategorized, uncategorizedLast: uncategorizedLastAfterDelete });
+
+    // 内置分类：可改名但不可删除
+    openCatMenu('contract');
+    await sleep(250);
+    const builtinEdit = $('.menu [data-cm="edit"]');
+    const builtinDelete = $('.menu [data-cm="delete"]');
+    const builtinMenu = {
+      editEnabled: Boolean(builtinEdit) && !builtinEdit.disabled,
+      deleteDisabled: Boolean(builtinDelete) && builtinDelete.disabled,
+    };
+    log('category-builtin-menu', builtinMenu);
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await sleep(150);
+
+    // 清理：删掉测试项目
+    if (movedRecord) {
+      const row = document.querySelector(`.record[data-id="${movedRecord.id}"] .row-menu-btn`);
+      if (row) {
+        click(row);
+        await sleep(250);
+        const delItem = document.querySelector('.menu button[data-m="delete"]');
+        if (delItem) click(delItem);
+        await sleep(320);
+        const okItem = document.querySelector('[data-ok]');
+        if (okItem) click(okItem);
+        await sleep(600);
+      }
+    }
+    const leftovers = await findRecord('分类测试项目');
+    log('category-cleanup', { gone: !leftovers });
+
     const ok =
       Boolean(created) &&
       created.categoryId !== 'uncategorized' &&
@@ -105,7 +233,27 @@
       visibleRows === 1 &&
       !afterDelete &&
       toastsShown >= 2 &&
-      toastsLeft === 0;
+      toastsLeft === 0 &&
+      Boolean(catA) &&
+      uncategorizedLastAfterCreate &&
+      Boolean(catRecord) &&
+      hasEditItem &&
+      hasDeleteItem &&
+      prefilled &&
+      renameConfirmShown &&
+      Boolean(catRenamed) &&
+      catRenamed.id === catA.id &&
+      Boolean(recordAfterRename) &&
+      recordAfterRename.categoryId === catA.id &&
+      duplicateToast &&
+      stillNamedB &&
+      deleteConfirmShown &&
+      categoryGone &&
+      movedToUncategorized &&
+      uncategorizedLastAfterDelete &&
+      builtinMenu.editEnabled &&
+      builtinMenu.deleteDisabled &&
+      !leftovers;
     return { ok, steps };
   } catch (err) {
     return { ok: false, steps, error: String((err && err.stack) || err) };
