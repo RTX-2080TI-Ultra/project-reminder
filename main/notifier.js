@@ -4,6 +4,7 @@ const { BrowserWindow, Notification, ipcMain, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { notifiedToday } = require('./reminders');
+const { toPopupPayload } = require('./popup-payload');
 
 function lineOf({ record, daysLeft }) {
   if (daysLeft < 0) return `${record.title}：已逾期 ${Math.abs(daysLeft)} 天`;
@@ -34,17 +35,9 @@ class Notifier {
   }
 
   toPayload(items) {
-    return items.map(({ record, category, daysLeft, urgency }) => ({
-      id: record.id,
-      title: record.title,
-      categoryName: category ? category.name : '未分类',
-      categoryIcon: category ? category.icon : '📌',
-      color: category ? category.color : '#8C93A3',
-      dueDate: record.dueDate,
-      daysLeft,
-      urgency,
-      note: record.note || '',
-    }));
+    const state = this.store && this.store.state;
+    const categories = (state && state.categories) || [];
+    return toPopupPayload(items, categories);
   }
 
   /**
