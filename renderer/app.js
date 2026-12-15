@@ -1344,10 +1344,19 @@ function bindEvents() {
     renderAll();
     const el = document.querySelector(`[data-id="${CSS.escape(id)}"]`);
     if (el) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // 只滚动列表容器，不用 scrollIntoView（它会连带把根文档滚偏，顶栏被顶出）
+      const main = $('#main-scroll');
+      if (main) {
+        const mRect = main.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const top = main.scrollTop + (eRect.top - mRect.top) - Math.max(0, (main.clientHeight - eRect.height) / 2);
+        main.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
       el.classList.add('flash');
       setTimeout(() => el.classList.remove('flash'), 1800);
     }
+    // 防御：若根文档因其它路径被滚偏，立即复位，避免顶栏错位
+    window.scrollTo(0, 0);
   });
 
   api.onDevOpen((view) => {

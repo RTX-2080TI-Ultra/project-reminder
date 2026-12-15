@@ -254,6 +254,46 @@
     if (closeSettingsBtn) click(closeSettingsBtn);
     await sleep(250);
 
+    // 8. 布局回归：scrollIntoView 不能把根文档滚偏、顶栏不能被标题栏遮住
+    const layoutIds = [];
+    for (let i = 0; i < 12; i += 1) {
+      const saved = await window.api.saveRecord({
+        title: `布局测试项目-${i + 1}`,
+        categoryId: 'contract',
+        dueDate: '2099-03-01',
+        advanceDays: 7,
+      });
+      if (saved && saved.id) layoutIds.push(saved.id);
+    }
+    await sleep(700);
+    const mainScroller = document.querySelector('#main-scroll');
+    const layoutRecords = document.querySelectorAll('.record');
+    const lastLayoutRecord = layoutRecords[layoutRecords.length - 1];
+    let layoutOk = false;
+    let layoutInfo = null;
+    if (mainScroller && lastLayoutRecord) {
+      lastLayoutRecord.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await sleep(400);
+      const tbRect = document.querySelector('.toolbar').getBoundingClientRect();
+      const titlebarRect = document.querySelector('.titlebar').getBoundingClientRect();
+      layoutInfo = {
+        mainScrolled: mainScroller.scrollTop > 0,
+        docScroll: document.scrollingElement.scrollTop,
+        toolbarTop: Math.round(tbRect.top),
+        toolbarBottom: Math.round(tbRect.bottom),
+        titlebarBottom: Math.round(titlebarRect.bottom),
+      };
+      layoutOk =
+        layoutInfo.mainScrolled &&
+        layoutInfo.docScroll === 0 &&
+        tbRect.top >= titlebarRect.bottom - 0.5 &&
+        tbRect.bottom <= window.innerHeight;
+      mainScroller.scrollTop = 0;
+    }
+    log('layout-after-scroll', { layoutOk, ...(layoutInfo || {}) });
+    for (const id of layoutIds) await window.api.deleteRecord(id);
+    await sleep(600);
+
     const ok =
       Boolean(created) &&
       created.categoryId !== 'uncategorized' &&
@@ -288,7 +328,8 @@
       soundDefaultOn &&
       soundOff &&
       soundBackOn &&
-      changelogOk;
+      changelogOk &&
+      layoutOk;
     return { ok, steps };
   } catch (err) {
     return { ok: false, steps, error: String((err && err.stack) || err) };
