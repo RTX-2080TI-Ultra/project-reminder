@@ -228,6 +228,10 @@
     await sleep(500);
     const mode = $('#s-popup-mode');
     const popupSwitch = $('[data-switch="popupEnabled"]');
+    const intervalRect = $('#s-interval').getBoundingClientRect();
+    const modeRect = mode.getBoundingClientRect();
+    const aligned = modeRect.width > 0 && modeRect.left === intervalRect.left && modeRect.right === intervalRect.right;
+    log('popup-alignment', { aligned, interval: intervalRect.toJSON(), mode: modeRect.toJSON() });
     const defaultAll = mode.value === 'all' && !mode.disabled;
     click(popupSwitch);
     const disabled = mode.disabled;
@@ -239,7 +243,7 @@
     mode.value = 'all';
     mode.dispatchEvent(new Event('change'));
     await sleep(400);
-    const popupModeOk = defaultAll && disabled && !mode.disabled && grouped && !(await getState()).settings.popupByCategory;
+    const popupModeOk = aligned && defaultAll && disabled && !mode.disabled && grouped && !(await getState()).settings.popupByCategory;
     log('popup-mode', { popupModeOk });
     const soundSwitch = document.querySelector('[data-switch="soundEnabled"]');
     const soundDefaultOn = Boolean(soundSwitch && soundSwitch.classList.contains('on'));

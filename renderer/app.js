@@ -994,7 +994,7 @@ function openSettings() {
           <button class="switch ${s.popupEnabled ? 'on' : ''}" data-switch="popupEnabled" role="switch"></button>
         </div>
         <div class="settings-row">
-          <label for="s-popup-mode" class="s-title">桌面弹窗卡片显示类别</label>
+          <label for="s-popup-mode" class="s-main s-title">桌面弹窗卡片显示类别</label>
           <div class="select-wrap" style="width:170px">
             <select id="s-popup-mode" ${s.popupEnabled ? '' : 'disabled'}>
               <option value="all">按全部项目显示</option>
