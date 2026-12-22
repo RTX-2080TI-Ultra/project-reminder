@@ -4,7 +4,7 @@ const { BrowserWindow, Notification, ipcMain, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { notifiedToday } = require('./reminders');
-const { toPopupPayload } = require('./popup-payload');
+const { toPopupPayload, groupPopupItems } = require('./popup-payload');
 
 function lineOf({ record, daysLeft }) {
   if (daysLeft < 0) return `${record.title}：已逾期 ${Math.abs(daysLeft)} 天`;
@@ -105,7 +105,7 @@ class Notifier {
           dueDate: '2026-12-05',
           note: '看到这条说明提醒功能正常',
         },
-        category: { name: '车辆保养', icon: '🚗', color: '#22B07D' },
+        category: { id: 'vehicle', name: '车辆保养', icon: '🚗', color: '#22B07D' },
         daysLeft: -2,
         urgency: 'overdue',
       },
@@ -116,7 +116,7 @@ class Notifier {
           dueDate: '2026-12-10',
           note: '',
         },
-        category: { name: '合同文件', icon: '📄', color: '#5B7CFA' },
+        category: { id: 'contract', name: '合同文件', icon: '📄', color: '#5B7CFA' },
         daysLeft: 3,
         urgency: 'soon',
       },
@@ -183,9 +183,14 @@ class Notifier {
     this.popupRaiseTimers.push(setTimeout(() => this.bringToFront(), 1000));
   }
 
-  showPopup(payload) {
+  showPopup(items) {
+    const { settings, categories } = this.store.state;
+    const payload = settings.popupByCategory ? groupPopupItems(items, categories) : items;
     this.popupPayload = payload;
-    const { width, height } = this.popupSize(payload.length);
+    // 分类行高 58px，行间距 8px，其余空间留给标题、底栏和内边距。
+    const { width, height } = payload.groups
+      ? { width: 420, height: Math.min(620, 154 + payload.groups.length * 66) }
+      : this.popupSize(items.length);
     if (this.popupWin && !this.popupWin.isDestroyed()) {
       this.popupWin.setSize(width, height);
       this.positionPopup(this.popupWin, width, height);

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { toPopupPayload } = require('../main/popup-payload');
+const { toPopupPayload, groupPopupItems } = require('../main/popup-payload');
 
 const categories = [
   { id: 'contract', name: '合同文件', icon: '📄', color: '#5B7CFA' },
@@ -66,6 +66,7 @@ test('弹窗数据：透传 id/title/dueDate/daysLeft/urgency/note', () => {
   assert.deepEqual(p, {
     id: 'r9',
     title: '年度审计',
+    categoryId: 'vehicle',
     categoryName: '车辆保养',
     categoryIcon: '🚗',
     color: '#22B07D',
@@ -74,4 +75,18 @@ test('弹窗数据：透传 id/title/dueDate/daysLeft/urgency/note', () => {
     urgency: 'overdue',
     note: '带合同',
   });
+});
+
+test('按提醒项目汇总，保留分类顺序、排除空分类、未分类置底', () => {
+  const list = [categories[3], ...categories.slice(0, 3)];
+  const items = ['missing', 'cat-x', 'contract', 'contract'].map((categoryId, i) =>
+    item({ record: { id: String(i), categoryId }, daysLeft: i - 1 }));
+  const result = groupPopupItems(toPopupPayload(items, list), list);
+  assert.equal(result.total, 4);
+  assert.equal(result.urgent, 2);
+  assert.deepEqual(result.groups, [
+    { ...categories[0], count: 2 },
+    { ...categories[2], count: 1 },
+    { ...categories[3], count: 1 },
+  ]);
 });

@@ -14,6 +14,7 @@ function toPopupPayload(items = [], categories = []) {
     const resolved = category || list.find((c) => c && c.id === record.categoryId);
     return {
       id: record.id,
+      categoryId: resolved?.id || 'uncategorized',
       title: record.title,
       categoryName: resolved ? resolved.name : '未分类',
       categoryIcon: resolved ? resolved.icon : '📌',
@@ -26,4 +27,18 @@ function toPopupPayload(items = [], categories = []) {
   });
 }
 
-module.exports = { toPopupPayload };
+function groupPopupItems(items, categories) {
+  const counts = new Map();
+  let urgent = 0;
+  for (const item of items) {
+    counts.set(item.categoryId, (counts.get(item.categoryId) || 0) + 1);
+    if (item.daysLeft <= 0) urgent++;
+  }
+  const groups = categories
+    .filter((c) => counts.has(c.id))
+    .sort((a, b) => (a.id === 'uncategorized') - (b.id === 'uncategorized'))
+    .map(({ id, name, icon, color }) => ({ id, name, icon, color, count: counts.get(id) }));
+  return { groups, total: items.length, urgent };
+}
+
+module.exports = { toPopupPayload, groupPopupItems };

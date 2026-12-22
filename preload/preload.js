@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('api', {
   popupReady: () => ipcRenderer.send('popup:ready'),
 
   onStateChanged: (cb) => subscribe('state:changed', cb),
+  onFocusCategory: (cb) => subscribe('app:focus-category', cb),
   onFocusRecord: (cb) => subscribe('app:focus-record', cb),
   onDevOpen: (cb) => subscribe('dev:open', cb),
   onPopupData: (cb) => subscribe('popup:data', cb),

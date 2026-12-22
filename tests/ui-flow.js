@@ -226,6 +226,21 @@
     // 7. 设置：提醒声音开关 + 更新日志查看
     click($('#open-settings'));
     await sleep(500);
+    const mode = $('#s-popup-mode');
+    const popupSwitch = $('[data-switch="popupEnabled"]');
+    const defaultAll = mode.value === 'all' && !mode.disabled;
+    click(popupSwitch);
+    const disabled = mode.disabled;
+    click(popupSwitch);
+    mode.value = 'category';
+    mode.dispatchEvent(new Event('change'));
+    await sleep(400);
+    const grouped = (await getState()).settings.popupByCategory;
+    mode.value = 'all';
+    mode.dispatchEvent(new Event('change'));
+    await sleep(400);
+    const popupModeOk = defaultAll && disabled && !mode.disabled && grouped && !(await getState()).settings.popupByCategory;
+    log('popup-mode', { popupModeOk });
     const soundSwitch = document.querySelector('[data-switch="soundEnabled"]');
     const soundDefaultOn = Boolean(soundSwitch && soundSwitch.classList.contains('on'));
     if (soundSwitch) click(soundSwitch);
@@ -325,6 +340,7 @@
       builtinMenu.editEnabled &&
       builtinMenu.deleteDisabled &&
       !leftovers &&
+      popupModeOk &&
       soundDefaultOn &&
       soundOff &&
       soundBackOn &&

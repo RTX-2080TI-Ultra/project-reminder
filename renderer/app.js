@@ -994,6 +994,15 @@ function openSettings() {
           <button class="switch ${s.popupEnabled ? 'on' : ''}" data-switch="popupEnabled" role="switch"></button>
         </div>
         <div class="settings-row">
+          <label for="s-popup-mode" class="s-title">桌面弹窗卡片显示类别</label>
+          <div class="select-wrap" style="width:170px">
+            <select id="s-popup-mode" ${s.popupEnabled ? '' : 'disabled'}>
+              <option value="all">按全部项目显示</option>
+              <option value="category" ${s.popupByCategory ? 'selected' : ''}>按分类显示</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row">
           <div class="s-main">
             <div class="s-title">提醒声音</div>
             <div class="s-sub">弹窗出现时播放提示音，关闭后静音</div>
@@ -1109,9 +1118,12 @@ function openSettings() {
         update({ checkIntervalMinutes: Number(event.target.value) || 60 });
       });
 
+      const popupMode = overlay.querySelector('#s-popup-mode');
+      popupMode.addEventListener('change', () => update({ popupByCategory: popupMode.value === 'category' }));
       overlay.querySelectorAll('[data-switch]').forEach((btn) => {
         btn.addEventListener('click', () => {
           btn.classList.toggle('on');
+          if (btn.dataset.switch === 'popupEnabled') popupMode.disabled = !btn.classList.contains('on');
           update({ [btn.dataset.switch]: btn.classList.contains('on') });
         });
       });
@@ -1334,6 +1346,14 @@ function bindEvents() {
 
   api.onStateChanged(() => {
     refresh();
+  });
+
+  api.onFocusCategory((categoryId) => {
+    $('#s-popup-mode')?.closest('[data-modal-id]')?.querySelector('[data-close]')?.click();
+    app.filter = { ...app.filter, view: 'all', categoryId, search: '' };
+    $('#search').value = '';
+    renderAll();
+    $('#main-scroll').scrollTop = 0;
   });
 
   api.onFocusRecord((id) => {

@@ -197,3 +197,9 @@ test('normalizeState 丢弃坏记录但保留好记录', () => {
   const state = defaultState();
   assert.ok(state.categories.length >= 2);
 });
+
+test('弹窗默认按项目显示，分类模式重启后保留', () => withStore((store, dir) => {
+  assert.equal(store.state.settings.popupByCategory, false);
+  store.updateSettings({ popupByCategory: true });
+  assert.equal(new Store(dir).init().state.settings.popupByCategory, true);
+}));

@@ -189,6 +189,11 @@ function registerIpc(ctx) {
     const { type, ids } = payload || {};
     // 稍后提醒只在调度层推迟下一次自动检查，不改任何项目状态
     if (type === 'snooze' && scheduler) scheduler.snooze(60);
+    if (type === 'open-category') {
+      const id = store.state.categories.some((c) => c.id === payload.categoryId) ? payload.categoryId : null;
+      ctx.showMain();
+      sendAll('app:focus-category', id);
+    }
     if (type === 'open') {
       const id = ids && ids[0];
       ctx.showMain();

@@ -4,6 +4,7 @@
 
   const api = window.api;
   let items = [];
+  let summary = null;
   let busy = false;
 
   function esc(value) {
@@ -25,15 +26,25 @@
     const list = document.getElementById('popup-list');
     const title = document.getElementById('popup-title');
     const sub = document.getElementById('popup-sub');
-    if (!items.length) {
+    const total = summary?.total ?? items.length;
+    if (!total) {
       title.textContent = '暂无待处理提醒';
       sub.textContent = '一切正常';
       list.innerHTML = '';
       return;
     }
-    const urgent = items.filter((i) => i.daysLeft <= 0).length;
-    title.textContent = `${items.length} 个项目需要关注`;
+    const urgent = summary?.urgent ?? items.filter((i) => i.daysLeft <= 0).length;
+    title.textContent = `${total} 个项目需要关注`;
     sub.textContent = urgent ? `其中 ${urgent} 项已逾期或今天到期` : '临近到期，建议提前处理';
+    if (summary) {
+      list.innerHTML = summary.groups.map((group) => `
+        <button class="pitem pgroup" data-id="${esc(group.id)}" style="--c:${esc(group.color || '#5B7CFA')}">
+          <span class="pico">${esc(group.icon || '📌')}</span>
+          <span class="ptitle" title="${esc(group.name)}">${esc(group.name)}</span>
+          <span class="pcount">共 ${group.count} 项</span>
+        </button>`).join('');
+      return;
+    }
     list.innerHTML = items.map((item) => {
       const pill = pillOf(item);
       const dateText = item.dueDate ? `到期日 ${item.dueDate}` : '';
@@ -62,6 +73,7 @@
   document.getElementById('popup-close').addEventListener('click', () => window.close());
 
   document.getElementById('popup-open').addEventListener('click', () => {
+    if (summary) return action({ type: 'open-category', categoryId: null });
     action({ type: 'open', ids: items.slice(0, 1).map((i) => i.id).filter(Boolean) });
   });
 
@@ -77,14 +89,16 @@
   document.getElementById('popup-list').addEventListener('click', (event) => {
     const row = event.target.closest('.pitem');
     if (!row) return;
+    if (summary) return action({ type: 'open-category', categoryId: row.dataset.id });
     const item = items.find((i) => String(i.id) === row.dataset.id) || items[0];
     if (!item || !item.id) return;
     action({ type: 'open', ids: [item.id] });
   });
 
   api.onPopupData((data) => {
+    summary = Array.isArray(data?.groups) ? data : null;
     items = Array.isArray(data) ? data : [];
-    window.__popupGot = items.length;
+    window.__popupGot = summary?.total ?? items.length;
     render();
   });
 

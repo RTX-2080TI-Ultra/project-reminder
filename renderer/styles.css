@@ -1089,3 +1089,4 @@ input, textarea { user-select: text; }
   .main { padding: 0 18px 40px; }
   .toolbar { flex-wrap: wrap; }
 }
+#s-popup-mode:disabled { opacity: .5; cursor: not-allowed; }

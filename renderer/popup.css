@@ -180,3 +180,6 @@ body { padding: 10px; }
 
 .popup-list::-webkit-scrollbar { width: 8px; }
 .popup-list::-webkit-scrollbar-thumb { background: #d5dae4; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+.pgroup { flex: none; text-align: left; font: inherit; color: inherit; }
+.pcount { color: var(--text-2); font-size: 12px; }
+.pcount::after { content: "›"; margin-left: 10px; color: var(--text-3); font-size: 16px; }
