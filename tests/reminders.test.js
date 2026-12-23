@@ -20,6 +20,16 @@ function rec(overrides = {}) {
 
 const settings = { defaultAdvanceDays: 7, repeatDaily: true };
 
+test('紧急等级不提前触发，进入提醒期后先按等级再按到期日排序', () => {
+  const records = [
+    ['普通', 0, 1], ['未到提醒期', 1, 8], ['三级', 3, 0], ['二级', 2, -1],
+    ['一级临期', 1, 7], ['一级逾期', 1, -2], ['旧记录', undefined, -4],
+  ].map(([title, priority, days]) => rec({ title, priority, dueDate: R.addDays('2026-12-07', days) }));
+  const result = R.evaluate(records, settings, NOW);
+  assert.deepEqual(result.toNotify.map(i => i.record.title),
+    ['一级逾期', '一级临期', '二级', '三级', '旧记录', '普通']);
+});
+
 test('isYMD 校验真实日历日期', () => {
   assert.equal(R.isYMD('2026-12-07'), true);
   assert.equal(R.isYMD('2028-02-29'), true);

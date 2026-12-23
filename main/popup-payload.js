@@ -14,6 +14,7 @@ function toPopupPayload(items = [], categories = []) {
     const resolved = category || list.find((c) => c && c.id === record.categoryId);
     return {
       id: record.id,
+      priority: record.priority || 0,
       categoryId: resolved?.id || 'uncategorized',
       title: record.title,
       categoryName: resolved ? resolved.name : '未分类',
@@ -38,7 +39,9 @@ function groupPopupItems(items, categories) {
     .filter((c) => counts.has(c.id))
     .sort((a, b) => (a.id === 'uncategorized') - (b.id === 'uncategorized'))
     .map(({ id, name, icon, color }) => ({ id, name, icon, color, count: counts.get(id) }));
-  return { groups, total: items.length, urgent };
+  // 置顶行是同一批提醒的快捷入口，分类和标题都按原始项目计数。
+  const pinned = items.filter(item => item.priority);
+  return { groups, pinned, total: items.length, urgent };
 }
 
 module.exports = { toPopupPayload, groupPopupItems };

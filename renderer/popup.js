@@ -36,15 +36,12 @@
     const urgent = summary?.urgent ?? items.filter((i) => i.daysLeft <= 0).length;
     title.textContent = `${total} 个项目需要关注`;
     sub.textContent = urgent ? `其中 ${urgent} 项已逾期或今天到期` : '临近到期，建议提前处理';
-    if (summary) {
-      list.innerHTML = summary.groups.map((group) => `
+    const groups = summary ? summary.groups.map((group) => `
         <button class="pitem pgroup" data-id="${esc(group.id)}" style="--c:${esc(group.color || '#5B7CFA')}">
           <span class="pico">${esc(group.icon || '📌')}</span>
           <span class="ptitle" title="${esc(group.name)}">${esc(group.name)}</span>
           <span class="pcount">共 ${group.count} 项</span>
-        </button>`).join('');
-      return;
-    }
+        </button>`).join('') : '';
     list.innerHTML = items.map((item) => {
       const pill = pillOf(item);
       const dateText = item.dueDate ? `到期日 ${item.dueDate}` : '';
@@ -52,12 +49,12 @@
       <div class="pitem" data-id="${esc(item.id || '')}" style="--c:${esc(item.color || '#5B7CFA')}">
         <div class="pico" style="--c:${esc(item.color || '#5B7CFA')}">${esc(item.categoryIcon || '📌')}</div>
         <div class="pbody">
-          <div class="ptitle">${esc(item.title)}</div>
+          <div class="ptitle">${item.priority ? `<span class="priority level-${item.priority}">${item.priority}级</span>` : ''}${esc(item.title)}</div>
           <div class="pmeta">${esc(item.categoryName || '')} · ${esc(dateText)}</div>
         </div>
         <span class="ppill ${pill.cls}">${esc(pill.text)}</span>
       </div>`;
-    }).join('');
+    }).join('') + groups;
   }
 
   function action(payload) {
@@ -89,7 +86,7 @@
   document.getElementById('popup-list').addEventListener('click', (event) => {
     const row = event.target.closest('.pitem');
     if (!row) return;
-    if (summary) return action({ type: 'open-category', categoryId: row.dataset.id });
+    if (row.classList.contains('pgroup')) return action({ type: 'open-category', categoryId: row.dataset.id });
     const item = items.find((i) => String(i.id) === row.dataset.id) || items[0];
     if (!item || !item.id) return;
     action({ type: 'open', ids: [item.id] });
@@ -97,7 +94,7 @@
 
   api.onPopupData((data) => {
     summary = Array.isArray(data?.groups) ? data : null;
-    items = Array.isArray(data) ? data : [];
+    items = summary ? summary.pinned : Array.isArray(data) ? data : [];
     window.__popupGot = summary?.total ?? items.length;
     render();
   });

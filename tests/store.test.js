@@ -78,6 +78,16 @@ test('旧项目导入、重启和编辑后保留 UUID 与附件路径', () => wi
   assert.deepEqual(saved.attachments, attachments);
 }));
 
+test('紧急等级默认正常，重启后保留，允许改回正常', () => withStore((store, dir) => {
+  const r = store.saveRecord({ title: '续签', dueDate: '2027-02-03' });
+  assert.equal(r.priority, 0);
+  store.saveRecord({ ...r, priority: 1 });
+  const reopened = new Store(dir).init();
+  assert.equal(reopened.state.records[0].priority, 1);
+  assert.equal(reopened.saveRecord({ ...r, priority: 0 }).priority, 0);
+  assert.equal(reopened.saveRecord({ ...r, priority: 99 }).priority, 0);
+}));
+
 test('保存记录时校验必填与日期顺序', () => withStore((store) => {
   assert.throws(() => store.saveRecord({ title: '', dueDate: '2026-12-31' }), /项目名称/);
   assert.throws(() => store.saveRecord({ title: 'A', dueDate: '2026-02-30' }), /到期日期/);

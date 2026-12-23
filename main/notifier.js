@@ -189,7 +189,7 @@ class Notifier {
     this.popupPayload = payload;
     // 分类行高 58px，行间距 8px，其余空间留给标题、底栏和内边距。
     const { width, height } = payload.groups
-      ? { width: 420, height: Math.min(620, 154 + payload.groups.length * 66) }
+      ? { width: 420, height: Math.min(620, 154 + payload.groups.length * 66 + payload.pinned.length * 68) }
       : this.popupSize(items.length);
     if (this.popupWin && !this.popupWin.isDestroyed()) {
       this.popupWin.setSize(width, height);

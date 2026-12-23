@@ -96,6 +96,10 @@ function normalizeAttachments(raw) {
   return out;
 }
 
+function normalizePriority(value) {
+  return [1, 2, 3].includes(value) ? value : 0;
+}
+
 function normalizeRecord(raw, categories) {
   if (!raw || typeof raw !== 'object') return null;
   const title = str(raw.title, 200);
@@ -109,6 +113,7 @@ function normalizeRecord(raw, categories) {
     categoryId,
     startDate: isYMD(raw.startDate) ? raw.startDate : '',
     dueDate: raw.dueDate,
+    priority: normalizePriority(raw.priority),
     advanceDays: clampAdvance(raw.advanceDays, 7),
     note: str(raw.note, 2000),
     extras: normalizeExtras(raw.extras),
@@ -322,6 +327,7 @@ class Store {
       categoryId,
       startDate: isYMD(input.startDate) ? input.startDate : '',
       dueDate: input.dueDate,
+      priority: normalizePriority(input.priority === undefined ? existing?.priority : input.priority),
       advanceDays: clampAdvance(input.advanceDays, this.state.settings.defaultAdvanceDays),
       note: str(input.note, 2000),
       extras: normalizeExtras(input.extras),

@@ -1,0 +1,20 @@
+.level-1 { --level: #ce3448; }
+.level-2 { --level: #c45408; }
+.level-3 { --level: #966b00; }
+[data-theme="dark"] .level-1 { --level: #ff8594; }
+[data-theme="dark"] .level-2 { --level: #ffac68; }
+[data-theme="dark"] .level-3 { --level: #ffda60; }
+
+.priority {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 18px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--level);
+  background: color-mix(in srgb, var(--level) 11%, transparent);
+}
+.ptitle .priority, .rcard-title .priority { margin-right: 6px; }

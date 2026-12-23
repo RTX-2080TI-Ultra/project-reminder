@@ -123,6 +123,9 @@ function filteredRecords() {
   else if (sort === 'title') list.sort((a, b) => String(a.title).localeCompare(String(b.title), 'zh-CN'));
   else list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
+  // 稳定排序保留同级内用户选择的顺序，正常等级 0 最后。
+  list.sort((a, b) => (a.priority || 4) - (b.priority || 4));
+
   // “全部”视图里已完成的排在最后
   if (view === 'all') {
     list = list.filter((r) => r.status !== 'done').concat(list.filter((r) => r.status === 'done'));
@@ -252,6 +255,10 @@ function dueBarPercent(record) {
   return Math.max(4, Math.min(100, Math.round((1 - left / advance) * 100)));
 }
 
+function priorityBadge(priority) {
+  return priority ? `<span class="priority level-${priority}" title="紧急等级">${priority}级</span>` : '';
+}
+
 function recordRowHtml(record) {
   const today = app.computed.today;
   const left = daysLeftOf(record.dueDate, today);
@@ -268,6 +275,7 @@ function recordRowHtml(record) {
       <div class="record-ico" style="--c:${esc(color)}">${esc(catIcon(record.categoryId))}</div>
       <div class="record-body">
         <div class="record-title">
+          ${priorityBadge(record.priority)}
           <button class="detail-link" aria-haspopup="dialog">${esc(record.title)}</button>
           <span class="meta-chip">${esc(catName(record.categoryId))}</span>
         </div>
@@ -302,7 +310,7 @@ function recordCardHtml(record) {
       <div class="rcard-top">
         <div class="record-ico" style="--c:${esc(color)}">${esc(catIcon(record.categoryId))}</div>
         <div style="min-width:0">
-          <div class="rcard-title"><button class="detail-link" aria-haspopup="dialog">${esc(record.title)}</button></div>
+          <div class="rcard-title">${priorityBadge(record.priority)}<button class="detail-link" aria-haspopup="dialog">${esc(record.title)}</button></div>
           <div class="record-meta" style="margin-top:2px"><span class="meta-chip">${esc(catName(record.categoryId))}</span></div>
         </div>
         <div style="margin-left:auto">
@@ -561,7 +569,7 @@ function openRecordDetails(record, trigger) {
     <div class="details" style="--c:${esc(catColor(categoryId))}">
       <div class="details-summary">
         <div class="record-ico">${esc(catIcon(categoryId))}</div>
-        <div><div class="details-category">${esc(catName(categoryId))}</div>
+        <div><div class="details-category">${esc(catName(categoryId))} · 紧急等级 ${priorityBadge(record.priority) || '正常'}</div>
           <h2>${esc(title)}</h2></div>
         <span class="pill ${tone}">${esc(done ? '已完成' : relativeText(left))}</span>
       </div>
@@ -652,6 +660,16 @@ function openRecordForm(record = null) {
         <label>到期日期<span class="req">*</span></label>
         <input class="input" id="f-due" type="date" value="${esc(record ? record.dueDate : '')}" />
         <div class="hint">合同结束日 / 下次保养日</div>
+      </div>
+      <div class="field full">
+        <label id="priority-label">紧急等级</label>
+        <div class="chips" role="radiogroup" aria-labelledby="priority-label">
+          ${[1, 2, 3, 0].map(level => `
+            <label class="chip priority-choice level-${level}">
+              <input type="radio" name="priority" value="${level}" ${(record?.priority || 0) === level ? 'checked' : ''}>
+              ${level ? level + '级' : '正常'}
+            </label>`).join('')}
+        </div>
       </div>
       <div class="field full">
         <label>提前提醒</label>
@@ -812,6 +830,7 @@ function openRecordForm(record = null) {
           id: record ? record.id : undefined,
           title,
           categoryId: draft.categoryId,
+          priority: Number(overlay.querySelector('input[name="priority"]:checked').value),
           startDate,
           dueDate,
           advanceDays: Number(els.advance.value) || 0,

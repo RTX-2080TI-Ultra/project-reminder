@@ -65,6 +65,7 @@ test('弹窗数据：透传 id/title/dueDate/daysLeft/urgency/note', () => {
   );
   assert.deepEqual(p, {
     id: 'r9',
+    priority: 0,
     title: '年度审计',
     categoryId: 'vehicle',
     categoryName: '车辆保养',
@@ -75,6 +76,19 @@ test('弹窗数据：透传 id/title/dueDate/daysLeft/urgency/note', () => {
     urgency: 'overdue',
     note: '带合同',
   });
+});
+
+test('置顶项目仍参与分类汇总，标题和逾期数量不重复计算', () => {
+  const items = toPopupPayload([
+    item({ record: { id: 'a', categoryId: 'contract', priority: 1 } }),
+    item({ record: { id: 'b', categoryId: 'vehicle', priority: 3 }, daysLeft: -1 }),
+    item(),
+  ], categories);
+  const summary = groupPopupItems(items, categories);
+  assert.deepEqual(summary.pinned.map(p => p.id), ['a', 'b']);
+  assert.deepEqual(summary.groups.map(g => g.count), [2, 1]);
+  assert.equal(summary.total, 3);
+  assert.equal(summary.urgent, 1);
 });
 
 test('按提醒项目汇总，保留分类顺序、排除空分类、未分类置底', () => {

@@ -18,6 +18,8 @@
     click($('#new-record'));
     await sleep(400);
     log('open-form', { formVisible: Boolean($('#f-title')) });
+    const defaultNormal = $('input[name="priority"]:checked').value === '0';
+    click($('input[name="priority"][value="2"]'));
     setInput($('#f-title'), 'UI 测试项目');
     setInput($('#f-due'), '2099-01-15');
     click($('#f-cats [data-cat="vehicle"]'));
@@ -48,7 +50,7 @@
     const details = $('.details');
     const detailOk = details && ['UI 测试项目', '沪A·TEST', '自动化测试创建', '提前 5 天'].every(text => details.textContent.includes(text));
     click($('.dialog [data-edit]'));
-    const editOk = $('#f-title')?.value === created.title;
+    const editOk = $('#f-title')?.value === created.title && $('input[name="priority"]:checked').value === '2';
     click($('.dialog [data-close]'));
     click($('[data-viewmode="cards"]'));
     click($('.rcard .detail-link'));
@@ -327,6 +329,7 @@
 
     const ok =
       Boolean(created) &&
+      defaultNormal && created.priority === 2 &&
       detailOk && editOk && cardOk &&
       created.categoryId !== 'uncategorized' &&
       created.advanceDays === 5 &&

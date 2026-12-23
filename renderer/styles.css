@@ -1147,3 +1147,18 @@ input, textarea { user-select: text; }
 .details-file + .details-file { margin-top: 8px; }
 .details-file:hover { background: var(--brand-soft); border-color: var(--brand); }
 .details-file span:last-child { color: var(--brand); font-size: 12px; }
+
+.priority-choice {
+  --accent: var(--level, var(--brand));
+  cursor: pointer;
+  min-width: 70px;
+  justify-content: center;
+}
+.priority-choice input { margin: 0; accent-color: var(--accent); }
+.priority-choice:has(:checked) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev));
+  font-weight: 600;
+}
+.priority-choice:not(.level-0) { color: var(--accent); }

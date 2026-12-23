@@ -136,7 +136,8 @@ function evaluate(records, settings = {}, now = new Date()) {
     if (a.record.dueDate !== b.record.dueDate) return a.record.dueDate < b.record.dueDate ? -1 : 1;
     return String(a.record.title).localeCompare(String(b.record.title), 'zh-CN');
   });
-  toNotify.sort((a, b) => a.daysLeft - b.daysLeft);
+  // 仅对已进入提醒期的项目排序，正常等级 0 排在三级之后。
+  toNotify.sort((a, b) => (a.record.priority || 4) - (b.record.priority || 4) || a.daysLeft - b.daysLeft);
 
   return { today, items, counts, toNotify };
 }
