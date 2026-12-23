@@ -58,10 +58,17 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     click($('[data-viewmode="list"]'));
     log('record-details', { detailOk, editOk, cardOk });
-    click($('.record .check'));
+    const listRow = $('.record');
+    if (listRow.querySelector('.check, [data-action="toggle"]')) throw new Error('项目行仍有完成按钮');
+    listRow.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    click($('.menu button[data-m="toggle"]'));
     await sleep(700);
     const doneRecord = await findRecord('UI 测试项目');
     log('toggled-done', { status: doneRecord && doneRecord.status });
+    click($('.record .row-menu-btn'));
+    click($('.menu button[data-m="toggle"]'));
+    await sleep(700);
+    if ((await findRecord('UI 测试项目')).status !== 'active') throw new Error('菜单恢复进行中失败');
 
     // 3. 搜索过滤
     setInput($('#search'), 'UI 测试');

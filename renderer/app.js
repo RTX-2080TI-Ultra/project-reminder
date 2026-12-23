@@ -271,7 +271,6 @@ function recordRowHtml(record) {
   const pillClass = done ? 'muted' : URGENCY_PILL[urgency];
   return `
     <article class="record ${done ? 'is-done' : ''}" data-id="${esc(record.id)}" style="--c:${esc(color)}">
-      <button class="check ${done ? 'on' : ''}" data-action="toggle" title="${done ? '恢复进行中' : '标记完成'}">✓</button>
       <div class="record-ico" style="--c:${esc(color)}">${esc(catIcon(record.categoryId))}</div>
       <div class="record-body">
         <div class="record-title">
@@ -569,9 +568,12 @@ function openRecordDetails(record, trigger) {
     <div class="details" style="--c:${esc(catColor(categoryId))}">
       <div class="details-summary">
         <div class="record-ico">${esc(catIcon(categoryId))}</div>
-        <div><div class="details-category">${esc(catName(categoryId))} · 紧急等级 ${priorityBadge(record.priority) || '正常'}</div>
+        <div><div class="details-category">${esc(catName(categoryId))}${record.priority ? '' : ' · 紧急等级 正常'}</div>
           <h2>${esc(title)}</h2></div>
-        <span class="pill ${tone}">${esc(done ? '已完成' : relativeText(left))}</span>
+        <div class="details-status">
+          <span class="pill ${tone}">${esc(done ? '已完成' : relativeText(left))}</span>
+          ${record.priority ? `<strong>紧急等级</strong>${priorityBadge(record.priority)}` : ''}
+        </div>
       </div>
       <dl class="details-dates">
         ${field('开始日期', startDate ? fmtDateWithWeekday(startDate) : '未设置')}
@@ -1343,7 +1345,7 @@ function bindEvents() {
   $('#add-category').addEventListener('click', () => openCategoryForm());
   $('#open-settings').addEventListener('click', () => openSettings());
 
-  $('#content').addEventListener('click', async (event) => {
+  $('#content').addEventListener('click', (event) => {
     const emptyBtn = event.target.closest('[data-empty]');
     if (emptyBtn) {
       if (emptyBtn.dataset.empty === 'new') openRecordForm();
@@ -1361,13 +1363,7 @@ function bindEvents() {
     const record = app.state.records.find((r) => r.id === card.dataset.id);
     if (!record) return;
     if (!actionBtn) return openRecordDetails(record, card.querySelector('.detail-link'));
-    if (actionBtn.dataset.action === 'menu') {
-      openRowMenu(record, actionBtn);
-      return;
-    }
-    if (actionBtn.dataset.action === 'toggle') {
-      await handleRecordAction('toggle', record);
-    }
+    if (actionBtn.dataset.action === 'menu') openRowMenu(record, actionBtn);
   });
 
   $('#content').addEventListener('contextmenu', (event) => {
