@@ -28,16 +28,16 @@ html, body {
   user-select: none;
 }
 
-body { padding: 10px; }
+body { padding: 5px; }
 
 .popup {
-  height: calc(100vh - 20px);
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 22px 60px rgba(17, 24, 42, 0.28);
+  box-shadow: 0 1px 4px rgba(17, 24, 42, 0.14);
   overflow: hidden;
   animation: push-in 0.24s cubic-bezier(0.2, 0.9, 0.2, 1);
 }

@@ -1,7 +1,7 @@
 {
   "name": "project-reminder",
   "productName": "格远·事件提醒",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "格远·事件提醒：Windows 桌面端项目待办与到期提醒工具",
   "main": "main/main.js",
   "private": true,
@@ -19,7 +19,7 @@
     "seed:test": "node scripts/add-test-data.js",
     "icons": "python scripts/make-icons.py",
     "make:sound": "node scripts/make-sound.js",
-    "pack": "node node_modules/@electron/packager/bin/electron-packager.js . \"格远·事件提醒\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=release/3.1.0 --overwrite --asar --prune=true --app-version=3.1.0 --ignore=\"^/(\\.tmp|dist|dist2|dist-old|release|tests|scripts|docs|\\.git|\\.cache|\\.pnpm-store)(/|$)\" --ignore=\"^/(pnpm-lock\\.yaml|pnpm-workspace\\.yaml|README\\.md|AGENTS\\.md|一键插入测试数据\\.cmd|tests\\.json)$\"",
+    "pack": "node node_modules/@electron/packager/bin/electron-packager.js . \"格远·事件提醒\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=release/3.1.1 --overwrite --asar --prune=true --app-version=3.1.1 --ignore=\"^/(\\.tmp|dist|dist2|dist-old|release|tests|scripts|docs|\\.git|\\.cache|\\.pnpm-store)(/|$)\" --ignore=\"^/(pnpm-lock\\.yaml|pnpm-workspace\\.yaml|README\\.md|AGENTS\\.md|一键插入测试数据\\.cmd|tests\\.json)$\"",
     "installer": "electron-builder --win nsis --x64 --publish never"
   },
   "build": {
