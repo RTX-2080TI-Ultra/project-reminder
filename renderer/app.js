@@ -268,7 +268,7 @@ function recordRowHtml(record) {
       <div class="record-ico" style="--c:${esc(color)}">${esc(catIcon(record.categoryId))}</div>
       <div class="record-body">
         <div class="record-title">
-          <span>${esc(record.title)}</span>
+          <button class="detail-link" aria-haspopup="dialog">${esc(record.title)}</button>
           <span class="meta-chip">${esc(catName(record.categoryId))}</span>
         </div>
         <div class="record-meta">
@@ -302,7 +302,7 @@ function recordCardHtml(record) {
       <div class="rcard-top">
         <div class="record-ico" style="--c:${esc(color)}">${esc(catIcon(record.categoryId))}</div>
         <div style="min-width:0">
-          <div class="rcard-title">${esc(record.title)}</div>
+          <div class="rcard-title"><button class="detail-link" aria-haspopup="dialog">${esc(record.title)}</button></div>
           <div class="record-meta" style="margin-top:2px"><span class="meta-chip">${esc(catName(record.categoryId))}</span></div>
         </div>
         <div style="margin-left:auto">
@@ -549,6 +549,52 @@ function openRenewDialog(record) {
 }
 
 /* ------------------------------------------------------------ 表单对话框 */
+
+function openRecordDetails(record, trigger) {
+  const { title, categoryId, startDate, dueDate, advanceDays, note, extras, attachments } = record;
+  const left = daysLeftOfRecord(record);
+  const done = record.status === 'done';
+  const tone = done ? 'muted' : URGENCY_PILL[urgencyOf(left, advanceDays)];
+  const reminder = advanceDays === 0 ? '到期当天' : `提前 ${advanceDays} 天`;
+  const field = (label, value) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+  const body = `
+    <div class="details" style="--c:${esc(catColor(categoryId))}">
+      <div class="details-summary">
+        <div class="record-ico">${esc(catIcon(categoryId))}</div>
+        <div><div class="details-category">${esc(catName(categoryId))}</div>
+          <h2>${esc(title)}</h2></div>
+        <span class="pill ${tone}">${esc(done ? '已完成' : relativeText(left))}</span>
+      </div>
+      <dl class="details-dates">
+        ${field('开始日期', startDate ? fmtDateWithWeekday(startDate) : '未设置')}
+        ${field('到期日期', fmtDateWithWeekday(dueDate))}
+        ${field('提醒时间', reminder)}
+      </dl>
+      ${extras.length ? `<section><h3>自定义字段</h3>
+        <dl class="details-fields">${extras.map(e => field(e.key || '未命名', e.value || '—')).join('')}</dl></section>` : ''}
+      ${note ? `<section><h3>备注</h3><p>${esc(note)}</p></section>` : ''}
+      ${attachments.length ? `<section><h3>附件（${attachments.length}）</h3>
+        ${attachments.map((file, i) => `<button class="details-file" data-file="${i}">
+          <span>📎</span><span>${esc(file.name)}</span><span>打开 ↗</span>
+        </button>`).join('')}</section>` : ''}
+    </div>`;
+  openModal({
+    title: '项目详情', width: 660, body,
+    footer: `<div class="spacer"></div><button class="btn btn-primary" data-edit>编辑</button>
+      <button class="btn" data-close>关闭</button>`,
+    onClose: () => trigger.focus({ preventScroll: true }),
+    onMount: ({ dialog, close }) => {
+      dialog.querySelector('[data-close]').focus({ preventScroll: true });
+      dialog.querySelector('[data-edit]').addEventListener('click', () => {
+        close();
+        openRecordForm(record);
+      });
+      dialog.querySelectorAll('[data-file]').forEach(btn => {
+        btn.addEventListener('click', () => api.openAttachment(attachments[btn.dataset.file].path).catch(toastError));
+      });
+    },
+  });
+}
 
 function openRecordForm(record = null) {
   if (!app.state) return;
@@ -1291,11 +1337,11 @@ function bindEvents() {
       return;
     }
     const actionBtn = event.target.closest('[data-action]');
-    if (!actionBtn) return;
-    const card = actionBtn.closest('[data-id]');
+    const card = event.target.closest('.record, .rcard');
     if (!card) return;
     const record = app.state.records.find((r) => r.id === card.dataset.id);
     if (!record) return;
+    if (!actionBtn) return openRecordDetails(record, card.querySelector('.detail-link'));
     if (actionBtn.dataset.action === 'menu') {
       openRowMenu(record, actionBtn);
       return;

@@ -44,7 +44,19 @@
     // 2. 列表里标记完成
     const row = created ? document.querySelector(`.record[data-id="${created.id}"]`) : null;
     log('row-rendered', { found: Boolean(row) });
-    if (row) click(row.querySelector('.check'));
+    click(row);
+    const details = $('.details');
+    const detailOk = details && ['UI 测试项目', '沪A·TEST', '自动化测试创建', '提前 5 天'].every(text => details.textContent.includes(text));
+    click($('.dialog [data-edit]'));
+    const editOk = $('#f-title')?.value === created.title;
+    click($('.dialog [data-close]'));
+    click($('[data-viewmode="cards"]'));
+    click($('.rcard .detail-link'));
+    const cardOk = $('.details h2')?.textContent === created.title;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    click($('[data-viewmode="list"]'));
+    log('record-details', { detailOk, editOk, cardOk });
+    click($('.record .check'));
     await sleep(700);
     const doneRecord = await findRecord('UI 测试项目');
     log('toggled-done', { status: doneRecord && doneRecord.status });
@@ -315,6 +327,7 @@
 
     const ok =
       Boolean(created) &&
+      detailOk && editOk && cardOk &&
       created.categoryId !== 'uncategorized' &&
       created.advanceDays === 5 &&
       created.extras.length === 1 &&
