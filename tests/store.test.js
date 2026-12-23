@@ -52,6 +52,32 @@ test('保存并读取记录（跨实例持久化）', () => withStore((store, di
   assert.equal(list[0].dueDate, '2026-12-31');
 }));
 
+test('新项目 ID 使用本地创建时间和六位十六进制随机码，重复时重试', (t) => withStore((store) => {
+  const now = new Date(2026, 0, 2, 3, 4, 5);
+  t.mock.timers.enable({ apis: ['Date'], now: now.getTime() });
+  const suffixes = ['00abcd', '00abcd', '1234ef'];
+  t.mock.method(require('node:crypto'), 'randomBytes', (size) => {
+    assert.equal(size, 3);
+    return Buffer.from(suffixes.shift(), 'hex');
+  });
+  const first = store.saveRecord({ title: '合同', dueDate: '2027-01-01' });
+  const second = store.saveRecord({ title: '保养', dueDate: '2027-01-02' });
+  assert.equal(first.id, '20260102-030405-00ABCD');
+  assert.equal(second.id, '20260102-030405-1234EF');
+  assert.equal(first.createdAt, now.toISOString());
+  assert.equal(store.saveRecord({ ...first, title: '续签合同' }).id, first.id);
+}));
+
+test('旧项目导入、重启和编辑后保留 UUID 与附件路径', () => withStore((store, dir) => {
+  const id = 'a3f8c291-7b42-4e65-9d31-8f2a6c4b5012';
+  const attachments = [{ name: '合同.pdf', path: `attachments/${id}/合同.pdf` }];
+  store.importPayload({ records: [{ id, title: '旧合同', dueDate: '2027-01-01', attachments }] });
+  const reopened = new Store(dir).init();
+  const saved = reopened.saveRecord({ ...reopened.state.records[0], title: '原合同' });
+  assert.equal(saved.id, id);
+  assert.deepEqual(saved.attachments, attachments);
+}));
+
 test('保存记录时校验必填与日期顺序', () => withStore((store) => {
   assert.throws(() => store.saveRecord({ title: '', dueDate: '2026-12-31' }), /项目名称/);
   assert.throws(() => store.saveRecord({ title: 'A', dueDate: '2026-02-30' }), /到期日期/);

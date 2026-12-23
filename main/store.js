@@ -35,6 +35,18 @@ const DEFAULT_SETTINGS = {
   lastBackupDate: null,
 };
 
+function newRecordId(records, now) {
+  const date = todayYMD(now).replaceAll('-', '');
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+    .map(n => String(n).padStart(2, '0')).join('');
+  let id;
+  do {
+    const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+    id = `${date}-${time}-${suffix}`;
+  } while (records.some(record => record.id === id));
+  return id;
+}
+
 function defaultState() {
   return {
     version: SCHEMA_VERSION,
@@ -294,7 +306,8 @@ class Store {
   // ---------- 记录 ----------
 
   saveRecord(input = {}) {
-    const now = new Date().toISOString();
+    const savedAt = new Date();
+    const now = savedAt.toISOString();
     const existing = input.id ? this.state.records.find((r) => r.id === input.id) : null;
     const title = str(input.title, 200);
     if (!title) throw new Error('请填写项目名称');
@@ -304,7 +317,7 @@ class Store {
 
     const categoryId = this._category(input.categoryId) ? input.categoryId : 'uncategorized';
     const record = {
-      id: existing ? existing.id : crypto.randomUUID(),
+      id: existing ? existing.id : newRecordId(this.state.records, savedAt),
       title,
       categoryId,
       startDate: isYMD(input.startDate) ? input.startDate : '',

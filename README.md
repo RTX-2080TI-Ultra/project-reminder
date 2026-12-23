@@ -1,6 +1,6 @@
 # 格远·事件提醒
 
-Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各类「有到期日」的项目与待办，按自定义提前天数自动提醒。当前版本 **v2.3.0**。
+Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各类「有到期日」的项目与待办，按自定义提前天数自动提醒。当前版本 **v2.3.1**。
 
 > 说明：程序与数据目录沿用旧名「项目提醒器」（`%APPDATA%\项目提醒器`），以兼容历史数据，不影响界面显示的名称。
 
@@ -35,7 +35,7 @@ Windows 桌面软件：录入合同、车辆保养、证照、设备维护等各
 
 ## 构建与运行
 
-仓库只包含源码，不包含打包产物；执行 `pnpm pack` 会在 `release\2.3.0\格远·事件提醒-win32-x64\` 下生成 `格远·事件提醒.exe`。
+仓库只包含源码，不包含打包产物；执行 `pnpm pack` 会在 `release\2.3.1\格远·事件提醒-win32-x64\` 下生成 `格远·事件提醒.exe`。
 
 双击即可运行，无需额外安装 Node.js 或 .NET。首次启动会创建数据目录与内置分类。
 
@@ -87,7 +87,7 @@ pnpm seed               # 生成演示数据（.tmp/demo-data，仅供体验）
 pnpm seed:test          # 向正式数据目录插入 10 条测试数据（见上一节）
 pnpm popup:diag         # 弹窗置顶自检，结果写 .tmp/popup-diag.json
 pnpm icons              # 重新生成图标（需 Python + Pillow）
-pnpm pack               # 打包到 release/2.3.0/（@electron/packager）
+pnpm pack               # 打包到 release/2.3.1/（@electron/packager）
 pnpm installer          # 生成 Windows 安装包到 release/installer/（需 pnpm 在 PATH 中）
 ```
 
@@ -95,6 +95,7 @@ pnpm installer          # 生成 Windows 安装包到 release/installer/（需 p
 
 ## 已知问题修复
 
+- **v2.3.1**：新建项目 ID 采用本地创建日期、时间和 6 位十六进制随机码，遇到本机重复 ID 时自动重试。已有项目 ID 和附件路径保持不变。
 - **v2.3.0**：新增项目详情弹窗。点击列表或卡片中的项目可查看日期、提醒时间、自定义字段、备注和附件，支持直接打开附件和编辑项目。
 - **v2.2.1**：修复设置中桌面弹窗卡片显示类别下拉框与检查提醒频率下拉框未对齐的问题。
 - **v2.2.0**：新增桌面弹窗按分类汇总和点击分类跳转功能。
@@ -114,7 +115,7 @@ renderer/  界面：index.html / app.js / styles.css、提醒卡片 popup.*
 tests/     单元测试与 UI 流程测试
 scripts/   演示数据、图标生成
 build/     图标资源
-release/   打包输出（不入库，当前版本 2.3.0 在 release/2.3.0/）
+release/   打包输出（不入库，当前版本 2.3.1 在 release/2.3.1/）
 ```
 
 ## 提醒规则说明
