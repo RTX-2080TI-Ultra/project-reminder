@@ -397,6 +397,13 @@ async function bootstrap() {
   trayApi = createTray({
     rootDir: ROOT,
     showMain,
+    openSettings: () => {
+      showMain();
+      const contents = mainWindow.webContents;
+      const open = () => contents.send('app:open-settings');
+      if (contents.isLoadingMainFrame()) contents.once('did-finish-load', open);
+      else open();
+    },
     checkNow: () => scheduler.checkNow(),
     openDataDir: () => shell.openPath(store.dir),
     quit: () => {

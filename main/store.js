@@ -29,9 +29,9 @@ const DEFAULT_SETTINGS = {
   checkIntervalMinutes: 60,
   repeatDaily: true,
   popupEnabled: true,
-  popupByCategory: false,
+  popupByCategory: true,
   soundEnabled: true,
-  autoLaunch: true,
+  autoLaunch: false,
   lastBackupDate: null,
 };
 
@@ -134,6 +134,9 @@ function normalizeRecord(raw, categories) {
 function normalizeState(raw) {
   const state = defaultState();
   if (!raw || typeof raw !== 'object') return state;
+
+  // 旧版没有分类显示选项，沿用逐项展示。
+  if (raw.settings?.popupByCategory === undefined) state.settings.popupByCategory = false;
 
   if (raw.settings && typeof raw.settings === 'object') {
     const s = raw.settings;

@@ -568,7 +568,7 @@ function openRecordDetails(record, trigger) {
     <div class="details" style="--c:${esc(catColor(categoryId))}">
       <div class="details-summary">
         <div class="record-ico">${esc(catIcon(categoryId))}</div>
-        <div><div class="details-category">${esc(catName(categoryId))}${record.priority ? '' : ' · 紧急等级 正常'}</div>
+        <div><div class="details-category">${esc(catName(categoryId))}</div>
           <h2>${esc(title)}</h2></div>
         <div class="details-status">
           <span class="pill ${tone}">${esc(done ? '已完成' : relativeText(left))}</span>
@@ -1006,6 +1006,7 @@ function openCategoryForm(category = null) {
 /* ------------------------------------------------------------ 设置对话框 */
 
 function openSettings() {
+  if ($('#s-popup-mode')) return;
   const s = app.state.settings;
   const themeLabel = { auto: '跟随系统', light: '浅色', dark: '深色' };
 
@@ -1458,4 +1459,8 @@ async function main() {
   bindEvents();
 }
 
-main();
+const ready = main();
+api.onOpenSettings(async () => {
+  await ready;
+  if (app.state) openSettings();
+});

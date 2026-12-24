@@ -234,8 +234,11 @@ test('normalizeState 丢弃坏记录但保留好记录', () => {
   assert.ok(state.categories.length >= 2);
 });
 
-test('弹窗默认按项目显示，分类模式重启后保留', () => withStore((store, dir) => {
-  assert.equal(store.state.settings.popupByCategory, false);
-  store.updateSettings({ popupByCategory: true });
-  assert.equal(new Store(dir).init().state.settings.popupByCategory, true);
+test('首次使用按分类显示且不开机自启，用户修改后重启保留', () => withStore((store, dir) => {
+  assert.equal(store.state.settings.popupByCategory, true);
+  assert.equal(store.state.settings.autoLaunch, false);
+  store.updateSettings({ popupByCategory: false, autoLaunch: true });
+  const { settings } = new Store(dir).init().state;
+  assert.equal(settings.popupByCategory, false);
+  assert.equal(settings.autoLaunch, true);
 }));
