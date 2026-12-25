@@ -1142,6 +1142,13 @@ function openSettings() {
       <div class="settings-card">
         <div class="settings-row">
           <div class="s-main">
+            <div class="s-title">使用说明</div>
+            <div class="s-sub">查看软件功能介绍与图文操作指南</div>
+          </div>
+          <button class="btn btn-sm" id="s-manual">查看</button>
+        </div>
+        <div class="settings-row">
+          <div class="s-main">
             <div class="s-title">更新日志</div>
             <div class="s-sub">查看各版本的功能变化与修复记录</div>
           </div>
@@ -1200,6 +1207,14 @@ function openSettings() {
         try {
           await api.testNotification();
           toast('已发送测试提醒');
+        } catch (err) {
+          toastError(err);
+        }
+      });
+
+      overlay.querySelector('#s-manual').addEventListener('click', async () => {
+        try {
+          await api.openManual();
         } catch (err) {
           toastError(err);
         }

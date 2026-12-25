@@ -183,6 +183,13 @@ function registerIpc(ctx) {
     return { count: (result.notified || []).length };
   });
 
+  handle('app:open-manual', async () => {
+    const dir = app.isPackaged ? path.dirname(process.execPath) : path.join(ROOT, 'docs');
+    const file = path.join(dir, '格远·事件提醒-使用说明.html');
+    if (!fs.existsSync(file)) throw new Error('未找到使用说明文件（格远·事件提醒-使用说明.html）');
+    const error = await shell.openPath(file);
+    if (error) throw new Error('无法打开使用说明，请检查默认浏览器设置');
+  });
   handle('app:get-changelog', () => readChangelog());
 
   ipcMain.on('popup:action', (_e, payload) => {

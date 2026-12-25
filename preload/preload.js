@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('api', {
   openAttachment: (relPath) => invoke('attachment:open', relPath),
   testNotification: () => invoke('reminder:test'),
   refreshNow: () => invoke('app:refresh-now'),
+  openManual: () => invoke('app:open-manual'),
   getChangelog: () => invoke('app:get-changelog'),
 
   popupAction: (payload) => ipcRenderer.send('popup:action', payload),
